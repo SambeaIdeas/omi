@@ -232,7 +232,7 @@ portada = f'''<div class="lede">
     <div class="otros">
       <div><h4>Estado observador</h4><p>Imperio de Imbrasia, admitido en mayo de 2026, con capital en Theme.</p></div>
       <div><h4>Estado asociado</h4><p>Karnia-Rutenia, asociada de facto desde julio de 2025, con sede en Madeira.</p></div>
-      <div><h4>Candidaturas</h4><p>Estados Unidos de Iberia, Ideal, Inspinardo y Vall-Sereny, en examen ante el Parlamento.</p></div>
+      <div><h4>Candidaturas</h4><p>Estados Unidos de Iberia, Ideal e Inspinardo, en examen ante el Parlamento.</p></div>
     </div>
   </div>
 </section>
@@ -345,7 +345,6 @@ OTROS = [
  ('fuertonia','República de Fuertonia',         'Candidato <span class="enbloque">en los EEUU de Iberia</span>', '17-07-2026', 'Nuevo Alberche', 'Comunidad de Madrid · Castilla y León (Ávila)'),
  (None,        'República Cantonal del Ideal',    'Candidato',             '03-09-2026', 'Parquerales',            'Región de Murcia'),
  ('inspinardo','Rep. Democrática de Inspinardo',  'Candidato',             '03-09-2026', 'Inspinardo',             'Región de Murcia'),
- (None,        'Vall-Sereny',                    'Candidato',             '—',          '—',                      '—'),
 ]
 
 def fila_otro(f, nombre, estatuto, desde, capital, region):
@@ -387,7 +386,7 @@ estados = banner('Directorio', 'Estados miembros',
       </tbody>
     </table>
     </div>
-    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de Árax, <strong>Fuertonia</strong> y Alexland, candidatos por separado antes de unirse. Su entrada está prevista para el <strong>26 o 27 de enero de 2027</strong> y ninguno tiene aún diputados acreditados. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax; Fuertonia solo usa el español y es candidata por derecho propio desde el 17 de julio de 2026. Árax y Alexland no figuran todavía por separado porque no han enviado sus datos. El Ideal y Vall-Sereny no tienen bandera publicada.</p>
+    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de Árax, <strong>Fuertonia</strong> y Alexland, candidatos por separado antes de unirse. Su entrada está prevista para el <strong>26 o 27 de enero de 2027</strong> y ninguno tiene aún diputados acreditados. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax; Fuertonia solo usa el español y es candidata por derecho propio desde el 17 de julio de 2026. Árax y Alexland no figuran todavía por separado porque no han enviado sus datos. El Ideal no tiene bandera publicada.</p>
   </div>
 </section>
 
