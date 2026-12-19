@@ -303,6 +303,9 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska</li>
         <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
         <li><strong>Euskara</strong> — oficial en Gaztaño y Cuadricueva</li>
+        <li><strong>Esperanto</strong> — oficial en Sambea y Arjaña</li>
+        <li><strong>Toki pona</strong> — oficial en Arjaña</li>
+        <li><strong>Caló</strong> — oficial en Arjaña, en una sola provincia</li>
       </ul>
       <p>Varios estados emplean además otras lenguas en su administración interna, entre ellas el esperanto en Sambea, el neerlandés en Zavidia y el búlgaro en Cilsur.</p>
     </div>
@@ -814,8 +817,13 @@ def pagina_estado(m):
                       '    <div class="epag-ensenas">\n      ' + tarj + '\n    </div>\n'
                       '  </section>')
 
-    quien = (' Su diputado acreditado es <strong>' + e(d['diputado']) + '</strong>.'
-             if d.get('diputado') else '')
+    # una delegación puede mandar varios nombres separados por comas
+    if d.get('diputado'):
+        varios = ',' in d['diputado'] or ' y ' in d['diputado']
+        quien = (' Sus diputados acreditados son <strong>' if varios
+                 else ' Su diputado acreditado es <strong>') + e(d['diputado']) + '</strong>.'
+    else:
+        quien = ''
     if dip == '0':
         rep = ('<strong>' + e(corto) + '</strong> no ha designado diputado todavía, '
                'así que no ocupa escaño en el Parlamento.')
