@@ -169,32 +169,15 @@
       <p>Rellena la solicitud y la Secretaría del Parlamento la recibirá directamente.
         También puedes dirigirte al servidor de Discord del Parlamento o a
         <a href="https://x.com/OMIparlamento">@OMIparlamento</a>.</p>
-      <form class="form" name="adhesion" method="POST" action="gracias.html"
-            data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="adhesion">
-        <p class="trampa" aria-hidden="true">
-          <label>No rellenes este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <div class="fila"><label for="estado">Nombre oficial del estado</label>
-          <input id="estado" name="estado" maxlength="90" placeholder="Principado de…" required></div>
-        <div class="fila"><label for="contacto">Contacto <span class="req">obligatorio</span></label>
-          <input id="contacto" name="contacto" maxlength="90" required
-                 placeholder="Usuario de Discord o correo electrónico">
-          <small>Sin esto la Secretaría no puede responderos.</small></div>
-        <div class="fila"><label for="region">Territorio reivindicado</label>
-          <input id="region" name="region" maxlength="90" placeholder="Comunidad autónoma y provincia"></div>
-        <div class="fila"><label for="gobierno">Forma de gobierno</label>
-          <input id="gobierno" name="gobierno" maxlength="60" placeholder="Monarquía, república…"></div>
-        <div class="fila"><label for="censo">Censo aproximado</label>
-          <input id="censo" name="censo" type="number" min="1" max="100000" placeholder="25"></div>
-        <div class="fila"><label for="web">Página o wiki del estado</label>
-          <input id="web" name="web" type="url" maxlength="200" placeholder="https://…"></div>
-        <div class="fila"><label for="motivo">Por qué queréis entrar en la OMI</label>
-          <textarea id="motivo" name="motivo" rows="4" maxlength="900"></textarea></div>
-        <div class="fila check">
-          <label><input type="checkbox" name="nosimulacionista" value="sí" required>
-            <span>Declaramos que nuestro estado <strong>no es simulacionista</strong>.</span></label></div>
-        <button class="btn" type="submit">Enviar candidatura</button>
-      </form>
+      <p class="epag-p">El portal se publica desde GitHub y el formulario vive allí.
+      Al enviarlo se abre una solicitud que estudia la Secretaría del Parlamento.</p>
+      <p class="epag-p">
+        <a class="btn" href="https://github.com/{REPO_GITHUB}/issues/new?template=adhesion.yml"
+           rel="noopener">Abrir la solicitud de adhesión</a></p>
+      <p class="epag-p" style="font-size:14px">Hace falta una cuenta de GitHub, que es
+      gratuita. Si preferís no crearla, escribid a
+      <a href="https://x.com/OMIparlamento" rel="noopener">@OMIparlamento</a> y la
+      Secretaría cursa la solicitud por vosotros.</p>
     </div>
 
     <aside class="lateral">

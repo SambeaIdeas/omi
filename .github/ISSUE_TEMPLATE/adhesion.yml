@@ -1,0 +1,58 @@
+name: Solicitud de adhesión a la OMI
+description: Para estados que todavía no son miembros y quieren entrar.
+title: "Adhesión: "
+labels: [adhesion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Esta solicitud la estudia la Secretaría del Parlamento. Si sale adelante,
+        empieza un periodo de seis meses como estado candidato.
+
+        Si vuestro estado **ya es miembro** y solo queréis corregir sus datos,
+        usad en su lugar el formulario de ficha.
+  - type: input
+    id: estado
+    attributes:
+      label: Nombre oficial del estado
+      placeholder: Principado de…
+    validations:
+      required: true
+  - type: input
+    id: contacto
+    attributes:
+      label: Contacto
+      description: Usuario de Discord o correo. Sin esto la Secretaría no puede responderos.
+    validations:
+      required: true
+  - type: input
+    id: region
+    attributes:
+      label: Territorio reivindicado
+      placeholder: Comunidad autónoma y provincia
+  - type: input
+    id: gobierno
+    attributes:
+      label: Forma de gobierno
+      placeholder: Monarquía, república…
+  - type: input
+    id: censo
+    attributes:
+      label: Censo aproximado
+      placeholder: Número de habitantes
+  - type: input
+    id: web
+    attributes:
+      label: Página o wiki del estado
+      placeholder: https://
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por qué queréis entrar en la OMI
+  - type: checkboxes
+    id: nosimulacionista
+    attributes:
+      label: Requisito
+      options:
+        - label: Declaramos que nuestro estado no es simulacionista.
+          required: true
