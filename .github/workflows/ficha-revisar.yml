@@ -1,0 +1,59 @@
+# Una ficha recibida solo se PREVISUALIZA. No toca el repositorio ni el sitio.
+# Para aplicarla hace falta que alguien con permisos ponga la etiqueta "aprobado".
+name: Revisar una ficha
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    if: contains(github.event.issue.labels.*.name, 'ficha')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Guardar el cuerpo de la incidencia
+        env:
+          CUERPO: ${{ github.event.issue.body }}
+        run: printf '%s' "$CUERPO" > /tmp/ficha.md
+
+      - name: Ver qué cambiaría
+        id: previo
+        run: |
+          python3 _importar.py /tmp/ficha.md | tee /tmp/salida.txt
+          {
+            echo 'resumen<<FIN_RESUMEN'
+            cat /tmp/salida.txt
+            echo 'FIN_RESUMEN'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Comentar la previsualización
+        uses: actions/github-script@v7
+        env:
+          RESUMEN: ${{ steps.previo.outputs.resumen }}
+        with:
+          script: |
+            const cuerpo = [
+              'Esto es lo que cambiaría. **Todavía no se ha publicado nada.**',
+              '',
+              '```',
+              process.env.RESUMEN,
+              '```',
+              '',
+              'La Secretaría tiene que comprobar que quien escribe representa al estado.',
+              'Cuando esté verificado, poned la etiqueta `aprobado` y se publica solo.'
+            ].join('\n');
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: cuerpo
+            });

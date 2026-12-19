@@ -1,0 +1,54 @@
+{
+  "_leeme": "Lo que cada delegación ha enviado sobre su propio estado. Manda sobre _construir.py. Lo escribe _importar.py a partir de los envíos de ficha.html; también se puede editar a mano. Claves vacías o ausentes = no consta.",
+  "Antiska": {
+    "oficial": "Imperio Católico de Antiska",
+    "capital": "Ciudad de Fragauhston",
+    "region": "A Coruña · Castellón · Huelva · Las Palmas de Gran Canaria",
+    "diputados": "0",
+    "lenguas": "Castellano y galego (valenciano cooficial)",
+    "jefe": "Emperador Ricardo I",
+    "gobierno": "Monarquía absoluta",
+    "lema": "Solo por encima del Emperador está Dios",
+    "moneda": "Euro",
+    "fundacion": "1 de febrero de 2025, a las 21:40",
+    "habitantes": "33",
+    "recibido": "2026-12-19"
+  },
+  "Sambea": {
+    "oficial": "Monarquía de Sambea",
+    "capital": "Sambeagrado",
+    "gobierno": "Monarquía con Consejo de Ministros",
+    "lema": "Processus Confidunt",
+    "moneda": "Sambos",
+    "norma": "Fueros de Sambea",
+    "territorios": "Lucastan, Comodela, Valgraŝ, Novaria y Amelêtl",
+    "patrona": "Santa Teresa de Lisieux",
+    "deporte": "Kres Encliving",
+    "web": "https://sambea.netlify.app",
+    "recibido": "2026-12-18"
+  },
+  "Gaztaño": {
+    "oficial": "Reino de Gaztaño",
+    "capital": "Gaztaño",
+    "region": "País Vasco · Galicia · C. Valenciana",
+    "jefe": "Rey Alejandro I de Arramendi",
+    "recibido": "2026-12-18"
+  },
+  "La Vall": {
+    "oficial": "Reino de La Vall y el Estado Libre del Llobregat",
+    "capital": "Anguilaria · Losas · Solana",
+    "region": "C. Valenciana (Valencia y Alicante) · Barcelona · Comunidad de Madrid",
+    "ingreso": "10-08-2026",
+    "diputados": "1",
+    "lenguas": "Castellano, valenciano",
+    "diputado": "Eiden I de La Vall",
+    "recibido": "2026-12-18"
+  },
+  "La Cuadricueva": {
+    "capital": "Sin capital",
+    "region": "País Vasco · Bizkaia",
+    "diputados": "0",
+    "lenguas": "Euskara, español",
+    "recibido": "2026-12-18"
+  }
+}

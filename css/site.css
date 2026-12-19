@@ -1,0 +1,368 @@
+:root{
+  --crimson:#C21A08; --crimson-dark:#8E1205; --gold:#946F01; --gold-soft:#F7B902;
+  --ivory:#faf7f0; --parch:#f2ece0; --ink:#1c1915; --body:#544d44; --line:#ded5c4;
+  --serif:'Cormorant Garamond','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --wrap:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--ivory);line-height:1.62;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+.sc{font-family:var(--sans);text-transform:uppercase;letter-spacing:.2em;font-size:11.5px;font-weight:600}
+.rule{height:1px;background:var(--line)}
+
+/* ---------- Top ---------- */
+.ribbon{background:#6E0E04;color:#F4C98A}
+.ribbon .wrap{display:flex;align-items:center;gap:26px;height:36px;font-size:12px}
+.ribbon a:hover{color:#fff}
+.ribbon .sp{margin-left:auto}
+.ribbon .langs{display:flex;gap:14px}
+.ribbon .langs a.on{color:#fff;border-bottom:1px solid var(--gold-soft)}
+
+/* masthead */
+.masthead{background:var(--crimson);color:#fff;border-bottom:4px solid var(--gold-soft)}
+.masthead .wrap{text-align:center;padding:34px 26px 26px}
+.crest{width:104px;height:104px;margin:0 auto 14px}
+.masthead h1{font-family:var(--serif);font-size:clamp(28px,4.2vw,46px);font-weight:600;letter-spacing:.04em;line-height:1.05;text-transform:uppercase}
+.masthead .motto{font-family:var(--serif);font-style:italic;font-size:18px;color:#FBE0A6;margin-top:7px}
+.masthead .est{margin-top:12px;color:rgba(255,255,255,.75);letter-spacing:.22em;font-size:11px;text-transform:uppercase;font-weight:600}
+
+nav.bar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60}
+nav.bar .wrap{display:flex;justify-content:center;flex-wrap:wrap}
+nav.bar a{font-family:var(--serif);font-size:19px;font-weight:600;padding:15px 20px;color:var(--ink);border-bottom:3px solid transparent;letter-spacing:.01em}
+nav.bar a:hover,nav.bar a.on{color:var(--crimson);border-bottom-color:var(--gold)}
+
+/* ---------- Hero ---------- */
+.lede{background:var(--parch);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.lede::before{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;
+  mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.lede .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;padding:70px 26px}
+.lede h2{font-family:var(--serif);font-size:clamp(36px,5vw,62px);line-height:1.05;font-weight:600;letter-spacing:-.005em;margin-bottom:20px}
+.lede h2 em{font-style:italic;color:var(--crimson)}
+.lede p{font-size:18px;color:var(--body);max-width:560px;margin-bottom:14px}
+.lede .first::first-letter{font-family:var(--serif);float:left;font-size:72px;line-height:.78;padding:6px 10px 0 0;color:var(--crimson);font-weight:600}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:14px 26px;border:1.5px solid var(--crimson);background:var(--crimson);color:#fff;transition:.18s;cursor:pointer}
+.btn:hover{background:var(--crimson-dark);border-color:var(--crimson-dark)}
+.btn.line{background:transparent;color:var(--crimson)}
+.btn.line:hover{background:var(--crimson);color:#fff}
+.seal{display:grid;place-items:center}
+.seal svg{filter:drop-shadow(0 10px 26px rgba(194,26,8,.20))}
+
+/* ---------- Cifras ---------- */
+.cifras{background:#fff;border-bottom:1px solid var(--line)}
+.cifras .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:0}
+.cifra{padding:30px 20px;text-align:center;border-left:1px solid var(--line)}
+.cifra:first-child{border-left:0}
+.cifra b{font-family:var(--serif);display:block;font-size:44px;line-height:1;color:var(--crimson);font-weight:600}
+.cifra span{display:block;margin-top:6px;color:var(--body);font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+
+/* ---------- Sections ---------- */
+section{padding:74px 0}
+.head{text-align:center;max-width:720px;margin:0 auto 46px}
+.head .sc{color:var(--gold);display:block;margin-bottom:12px}
+.head h2{font-family:var(--serif);font-size:clamp(30px,3.6vw,44px);line-height:1.08;font-weight:600;margin-bottom:12px}
+.head p{color:var(--body);font-size:17px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 26px;max-width:220px;color:var(--gold-soft)}
+.ornament .l{height:1px;background:currentColor;flex:1}
+
+/* instituciones */
+.insts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);background:#fff}
+.inst{padding:36px 30px;border-left:1px solid var(--line)}
+.inst:first-child{border-left:0}
+.inst .sc{color:var(--gold);display:block;margin-bottom:12px}
+.inst h3{font-family:var(--serif);font-size:27px;font-weight:600;margin-bottom:4px}
+.inst .who{color:var(--crimson);font-size:15px;font-weight:600;margin-bottom:12px}
+.inst p{color:var(--body);font-size:15px}
+
+/* miembros */
+.miembros{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.memgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.mem{background:#fff;border:1px solid var(--line);padding:22px 16px;text-align:center;transition:.18s}
+.mem:hover{background:var(--parch);border-color:var(--gold)}
+.mem .escudo{width:48px;height:58px;margin:0 auto 12px;position:relative;display:grid;place-items:center;
+  clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);color:#fff;font-family:var(--serif);font-weight:700;font-size:21px;line-height:1;letter-spacing:.03em;padding-bottom:10px}
+.mem b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.15}
+.mem span{display:block;font-size:11.5px;color:var(--body);margin-top:5px;letter-spacing:.03em}
+.mem i{display:block;font-style:normal;font-size:11px;color:var(--gold);margin-top:6px;letter-spacing:.1em;font-weight:600}
+.otros{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:42px}
+.otros div{border-top:2px solid var(--gold);padding-top:16px}
+.otros h4{font-family:var(--serif);font-size:21px;font-weight:600;margin-bottom:5px}
+.otros p{color:var(--body);font-size:15px}
+
+/* cronica */
+.cronica{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.art{border-top:2px solid var(--ink);padding-top:18px}
+.art .when{color:var(--gold);font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;font-weight:600;margin-bottom:10px}
+.art h3{font-family:var(--serif);font-size:25px;line-height:1.18;font-weight:600;margin-bottom:9px}
+.art:hover h3{color:var(--crimson)}
+.art p{color:var(--body);font-size:15px}
+
+/* historia timeline */
+.historia{background:var(--crimson);color:#fff}
+.historia .head h2,.historia .head p{color:#fff}
+.historia .head p{color:var(--gold-soft)}
+.historia .head .sc{color:#F4C98A}
+.tl{position:relative;padding-left:0}
+.tl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.3)}
+.tl-item{position:relative;width:50%;padding:0 42px 38px 0}
+.tl-item:nth-child(even){margin-left:50%;padding:0 0 38px 42px}
+.tl-item::after{content:"";position:absolute;top:7px;right:-5.5px;width:11px;height:11px;background:var(--gold-soft);transform:rotate(45deg)}
+.tl-item:nth-child(even)::after{right:auto;left:-5.5px}
+.tl-item .y{font-family:var(--serif);font-size:21px;color:var(--gold-soft);font-weight:600}
+.tl-item h3{font-family:var(--serif);font-size:23px;font-weight:600;margin:2px 0 6px}
+.tl-item p{color:rgba(255,255,255,.82);font-size:15px}
+.tl-item:nth-child(odd){text-align:right}
+
+/* cta */
+.adhesion{background:var(--parch)}
+.adhesion .wrap{display:grid;grid-template-columns:1fr auto;gap:46px;align-items:center}
+.adhesion h2{font-family:var(--serif);font-size:clamp(28px,3.4vw,42px);line-height:1.1;font-weight:600;margin-bottom:12px}
+.adhesion p{color:var(--body);font-size:17px;max-width:620px}
+
+/* footer */
+footer{background:var(--ink);color:#b8ada0;font-size:14.5px;padding-top:58px}
+footer a:hover{color:#fff}
+.fgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:44px;padding-bottom:44px;border-bottom:1px solid rgba(255,255,255,.15)}
+.fbrand{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
+.fbrand b{font-family:var(--serif);color:#fff;font-size:21px;line-height:1.1;display:block;font-weight:600}
+footer h4{font-family:var(--serif);color:#fff;font-size:19px;margin-bottom:13px;font-weight:600}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.fbar{padding:22px 0;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:13px}
+.fbar ul{flex-direction:row;gap:22px}
+
+@media(max-width:1000px){
+  .lede .wrap{grid-template-columns:1fr;gap:40px}
+  .seal{order:-1}
+  .cifras .wrap{grid-template-columns:repeat(3,1fr)}
+  .cifra{border-top:1px solid var(--line)}
+  .insts,.cronica,.otros,.fgrid{grid-template-columns:1fr}
+  .inst{border-left:0;border-top:1px solid var(--line)}
+  .inst:first-child{border-top:0}
+  .adhesion .wrap{grid-template-columns:1fr}
+  .tl::before{left:5px}
+  .tl-item,.tl-item:nth-child(even){width:100%;margin-left:0;padding:0 0 34px 34px;text-align:left}
+  .tl-item::after,.tl-item:nth-child(even)::after{left:0;right:auto}
+}
+@media(max-width:620px){
+  .cifras .wrap{grid-template-columns:repeat(2,1fr)}
+  section{padding:52px 0}
+  nav.bar .wrap{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start}
+}
+/* ===================== variantes del emblema ===================== */
+.em-oro{--em-land:#F7B902;--em-star:#15151a}
+
+/* ===================== cabecera compacta (páginas interiores) ===================== */
+.masthead.compacta .wrap{display:flex;align-items:center;gap:16px;text-align:left;padding:18px 26px}
+.masthead.compacta .crest{width:54px;height:54px;margin:0;flex-shrink:0}
+.masthead.compacta h1{font-size:clamp(19px,2.3vw,25px);letter-spacing:.05em;line-height:1.1}
+.masthead.compacta .est{margin-top:3px;font-size:10px}
+
+/* ===================== banner de página ===================== */
+.pagehead{background:var(--parch);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.pagehead::before{content:"";position:absolute;inset:0;opacity:.45;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;
+  mask-image:linear-gradient(to bottom,#000,transparent 88%)}
+.pagehead .wrap{position:relative;padding:54px 26px 46px;max-width:860px}
+.pagehead .sc{color:var(--gold-soft);display:block;margin-bottom:12px}
+.pagehead h2{font-family:var(--serif);font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:600;margin-bottom:14px}
+.pagehead p{font-size:18px;color:var(--body);max-width:640px}
+.migas{font-size:12.5px;color:var(--body);margin-bottom:18px;letter-spacing:.04em}
+.migas a{color:var(--crimson);border-bottom:1px solid transparent}
+.migas a:hover{border-bottom-color:var(--crimson)}
+
+/* ===================== texto corrido ===================== */
+.prosa{max-width:720px}
+.prosa h3{font-family:var(--serif);font-size:28px;font-weight:600;margin:38px 0 12px;line-height:1.2}
+.prosa h3:first-child{margin-top:0}
+.prosa h4{font-family:var(--serif);font-size:21px;font-weight:600;margin:26px 0 8px}
+.prosa p{margin-bottom:15px;font-size:16.5px;color:var(--body)}
+.prosa strong{color:var(--ink);font-weight:600}
+.prosa ul{margin:0 0 18px 0;padding-left:0;list-style:none}
+.prosa li{position:relative;padding-left:22px;margin-bottom:9px;font-size:16.5px;color:var(--body)}
+.prosa li::before{content:"❖";position:absolute;left:0;top:0;color:var(--gold-soft);font-size:12px}
+.prosa a:not(.btn){color:var(--crimson);border-bottom:1px solid rgba(194,26,8,.3)}
+.prosa a:not(.btn):hover{border-bottom-color:var(--crimson)}
+.cita{border-left:3px solid var(--gold-soft);padding:4px 0 4px 20px;margin:24px 0;
+  font-family:var(--serif);font-size:21px;font-style:italic;color:var(--ink);line-height:1.45}
+
+/* columnas */
+.dos{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;align-items:start}
+.lateral{background:#fff;border:1px solid var(--line);padding:26px;position:sticky;top:84px}
+.lateral h4{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:12px}
+.lateral dl{margin:0}
+.lateral dt{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--body);margin-top:14px;font-weight:600}
+.lateral dt:first-child{margin-top:0}
+.lateral dd{margin:3px 0 0;font-size:15.5px;color:var(--ink);font-weight:500}
+
+/* ===================== tablas ===================== */
+.tabla{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:15px}
+.tabla caption{text-align:left;font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:12px;color:var(--ink)}
+.tabla th{background:var(--parch);text-align:left;padding:12px 14px;font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--body);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+.tabla td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--body);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.tabla tbody tr:hover{background:#fdfbf6}
+.tabla td b{color:var(--ink);font-weight:600}
+.tabla .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabla .hoy{color:var(--crimson);font-weight:600}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ===================== fichas de estado ===================== */
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.ficha{background:#fff;border:1px solid var(--line);padding:22px;display:flex;gap:16px;transition:.18s}
+.ficha:hover{border-color:var(--gold-soft);box-shadow:0 8px 22px rgba(28,25,21,.07)}
+.ficha .escudo{width:46px;height:56px;flex-shrink:0;margin:0;display:grid;place-items:center;
+  clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);color:#fff;font-family:var(--serif);
+  font-weight:700;font-size:20px;line-height:1;padding-bottom:10px}
+.ficha h3{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.1;margin-bottom:2px}
+.ficha .oficial{font-size:13px;color:var(--body);font-style:italic;margin-bottom:10px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px;margin:0}
+.ficha dt{color:var(--body);white-space:nowrap}
+.ficha dd{margin:0;color:var(--ink);font-weight:500}
+
+/* ===================== formulario ===================== */
+.form{background:#fff;border:1px solid var(--line);padding:30px;max-width:680px}
+.form .fila{margin-bottom:18px}
+.form label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--body);font-weight:600;margin-bottom:6px}
+.form input,.form textarea,.form select{width:100%;border:1px solid var(--line);background:var(--ivory);
+  padding:12px 14px;font-family:var(--sans);font-size:15.5px;color:var(--ink);border-radius:2px}
+.form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--crimson)}
+.form .nota{font-size:13.5px;color:var(--body);margin-top:14px}
+.aviso{background:#FFF7E6;border:1px solid var(--gold-soft);padding:14px 18px;font-size:14.5px;
+  color:var(--ink);margin-bottom:24px}
+.aviso b{font-weight:600}
+
+/* ===================== pasos ===================== */
+.pasos{counter-reset:p;display:grid;gap:18px;margin:28px 0}
+.paso{display:flex;gap:18px;background:#fff;border:1px solid var(--line);padding:22px}
+.paso::before{counter-increment:p;content:counter(p);font-family:var(--serif);font-size:30px;
+  color:var(--gold-soft);font-weight:600;line-height:1;flex-shrink:0;width:34px}
+.paso h4{font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:5px}
+.paso p{font-size:15px;color:var(--body)}
+
+/* ===================== bandera grande ===================== */
+.bandera-grande{width:100%;max-width:520px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(28,25,21,.12)}
+.leyenda{font-size:13.5px;color:var(--body);margin-top:10px;font-style:italic}
+.paleta{display:flex;gap:0;margin:18px 0 8px;border:1px solid var(--line)}
+.paleta div{flex:1;height:64px;display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:7px;font-size:11px;font-weight:600;letter-spacing:.06em}
+
+@media(max-width:900px){
+  .dos{grid-template-columns:1fr;gap:34px}
+  .lateral{position:static}
+  .masthead.compacta .wrap{flex-direction:column;text-align:center;gap:10px}
+}
+
+/* ===================== ajustes de móvil ===================== */
+nav.bar a{white-space:nowrap}
+.ribbon a{white-space:nowrap}
+@media(max-width:760px){
+  .ribbon .wrap{overflow-x:auto;gap:18px;scrollbar-width:none}
+  .ribbon .wrap::-webkit-scrollbar{display:none}
+  nav.bar .wrap{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none}
+  nav.bar .wrap::-webkit-scrollbar{display:none}
+  nav.bar a{font-size:17px;padding:13px 14px}
+  .masthead.compacta .wrap{padding:14px 20px}
+  .masthead.compacta .wrap > a{flex-direction:row;text-align:left;gap:12px}
+  .masthead.compacta .crest{width:42px;height:42px}
+  .masthead.compacta h1{font-size:17px}
+  .pagehead .wrap{padding:36px 20px 32px}
+  .fichas{grid-template-columns:1fr}
+  .prosa ul[style*="columns"]{columns:1 !important}
+  .paleta div{font-size:10px}
+}
+
+/* ===================== banderas reales de los estados ===================== */
+.bandera{display:block;background:#fff;border:1px solid var(--line);object-fit:contain}
+.bandera.sin{display:grid;place-items:center;color:#fff;font-family:var(--serif);
+  font-weight:700;line-height:1;border-color:transparent}
+
+.mem .bandera{width:78px;height:52px;margin:0 auto 13px;font-size:19px;letter-spacing:.04em}
+.mem:hover .bandera{border-color:var(--gold)}
+
+.ficha .bandera{width:66px;height:44px;flex-shrink:0;margin:3px 0 0;font-size:17px}
+
+@media(max-width:760px){
+  .mem .bandera{width:70px;height:47px}
+  .ficha .bandera{width:58px;height:39px}
+}
+
+/* ===================== formulario de adhesión ===================== */
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form .req{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);
+  font-weight:700;margin-left:7px;vertical-align:1px}
+.form small{display:block;margin-top:5px;font-size:12.5px;color:var(--body)}
+.form .check{margin-top:4px}
+.form .check label{display:flex;gap:10px;align-items:flex-start;font-size:14px;
+  line-height:1.5;cursor:pointer;letter-spacing:0;text-transform:none;color:var(--body)}
+.form .check input{width:17px;height:17px;flex-shrink:0;margin-top:1px;accent-color:var(--crimson)}
+
+/* distintivo de estado fundador */
+.ficha .fundador{display:inline-block;vertical-align:3px;margin-left:8px;padding:3px 8px;
+  font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);background:rgba(148,111,1,.09);
+  border:1px solid rgba(148,111,1,.3)}
+
+/* banderas pequeñas en la tabla de observadores y candidatos */
+.tabla td.cb{width:1%;padding-right:4px}
+.bandera.mini{width:40px;height:27px}
+.bandera.mini.sin{border-color:var(--line);background:var(--parch);color:var(--body);
+  font-family:var(--sans);font-size:13px;font-weight:400}
+
+/* apunte bajo la cabecera de una sección */
+.head .apunte{max-width:640px;margin:14px auto 0;font-size:13.5px;line-height:1.6;
+  color:var(--body);padding-top:13px;border-top:1px solid var(--line)}
+
+/* matiz dentro de una celda de estatuto */
+.tabla .enbloque{display:block;font-size:11.5px;color:var(--gold);letter-spacing:.04em;margin-top:2px}
+
+/* ---------------------------------------------- páginas de estado */
+.epag-cabeza{display:grid;grid-template-columns:320px 1fr;gap:44px;align-items:start;
+  max-width:var(--wrap);margin:0 auto 10px;padding:0 24px}
+.epag-ensena{margin:0}
+.epag-ensena figcaption{margin-top:10px;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--gold)}
+.epag-bandera{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#fff;
+  border:1px solid var(--line);object-fit:contain}
+.epag-bandera.sin{display:grid;place-items:center;color:#fff;font-family:var(--serif);
+  font-weight:700;font-size:62px;border-color:transparent}
+.epag-dl{display:grid;grid-template-columns:auto 1fr;gap:0 22px;align-content:start}
+.epag-dl dt{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gold);padding:11px 0 11px;border-top:1px solid var(--line);white-space:nowrap}
+.epag-dl dd{font-size:15.5px;color:var(--ink);padding:11px 0;border-top:1px solid var(--line)}
+.epag-dl dt:first-of-type,.epag-dl dt:first-of-type + dd{border-top:0}
+.epag-dl a{color:var(--crimson)}
+.epag-seccion{max-width:var(--wrap);margin:34px auto 0;padding:0 24px}
+.epag-h3{font-family:var(--serif);font-size:23px;font-weight:600;margin-bottom:14px;
+  padding-bottom:9px;border-bottom:1px solid var(--line)}
+.epag-p{color:var(--body);font-size:15.5px;line-height:1.75;margin-bottom:14px}
+.epag-p strong{color:var(--ink)}
+.epag-p a:not(.btn){color:var(--crimson)}
+.epag-ensenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.epag-ensenas figure{margin:0}
+.epag-ensenas img{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#fff;
+  border:1px solid var(--line);object-fit:contain}
+.epag-ensenas figcaption{margin-top:9px;font-size:13px;color:var(--body)}
+.epag-falta{background:var(--parch);border:1px solid var(--line);padding:24px 26px}
+.epag-falta h3{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:9px}
+.epag-falta p{color:var(--body);font-size:14.5px;line-height:1.7;margin-bottom:14px}
+.epag-falta p:last-child{margin-bottom:0}
+.epag-fuente{font-size:13px;color:var(--body);font-style:italic;margin-bottom:12px}
+.ficha h3 a{color:inherit;border-bottom:1px solid var(--line)}
+.ficha h3 a:hover{border-bottom-color:var(--crimson);color:var(--crimson)}
+@media(max-width:760px){
+  .epag-cabeza{grid-template-columns:1fr;gap:26px}
+  .epag-dl{grid-template-columns:1fr;gap:0}
+  .epag-dl dt{padding-bottom:0;border-top:1px solid var(--line)}
+  .epag-dl dd{padding-top:3px;border-top:0}
+}
+.epag-lista{columns:2;column-gap:34px;margin:0 0 18px;padding-left:19px}
+.epag-lista li{color:var(--body);font-size:14.5px;line-height:1.9;break-inside:avoid}
+.epag-lista strong{color:var(--ink);font-weight:500}
+@media(max-width:600px){.epag-lista{columns:1}}

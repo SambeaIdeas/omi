@@ -1,0 +1,8 @@
+omi-web.zip
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Notas internas de trabajo: citan mensajes privados de las delegaciones.
+DATOS.md

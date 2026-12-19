@@ -1,0 +1,86 @@
+# Aplica una ficha YA VERIFICADA por la Secretaría.
+# Solo arranca al poner la etiqueta "aprobado", que en GitHub únicamente puede
+# poner quien tenga permiso de triaje o escritura. Además se comprueba aparte.
+name: Aplicar una ficha aprobada
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  aplicar:
+    if: github.event.label.name == 'aprobado'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar que quien aprueba tiene permisos
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              username: context.actor
+            });
+            if (!['admin', 'write', 'maintain'].includes(data.permission)) {
+              core.setFailed(`${context.actor} no tiene permiso para aprobar fichas.`);
+            }
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Guardar el cuerpo de la incidencia
+        env:
+          CUERPO: ${{ github.event.issue.body }}
+        run: printf '%s' "$CUERPO" > /tmp/ficha.md
+
+      - name: Aplicarla
+        id: aplicar
+        run: |
+          python3 _importar.py /tmp/ficha.md --aplicar | tee /tmp/salida.txt
+          {
+            echo 'resumen<<FIN_RESUMEN'
+            cat /tmp/salida.txt
+            echo 'FIN_RESUMEN'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar que el sitio sigue sano
+        run: python3 _comprobar.py
+
+      - name: Registrar el cambio
+        env:
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          git config user.name  'Secretaria de la OMI (automatico)'
+          git config user.email 'actions@github.com'
+          if git diff --quiet; then
+            echo 'Nada que registrar.'
+          else
+            git add -A
+            git commit -m "Ficha aplicada desde la incidencia #${NUMERO}"
+            git push
+          fi
+
+      - name: Avisar y cerrar
+        uses: actions/github-script@v7
+        env:
+          RESUMEN: ${{ steps.aplicar.outputs.resumen }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Aplicado y publicado.\n\n```\n' + process.env.RESUMEN + '\n```'
+            });
+            await github.rest.issues.update({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'closed'
+            });

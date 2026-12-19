@@ -1,0 +1,1018 @@
+#!/usr/bin/env python3
+"""Genera las páginas del portal de la UMI a partir de una plantilla común.
+Editar el contenido aquí y ejecutar:  python3 _construir.py
+Las páginas resultantes son HTML estático, sin dependencias."""
+import html, pathlib
+
+DEFS = open('js/_defs.html', encoding='utf-8').read()
+
+REPO_GITHUB = 'SambeaIdeas/omi'   # cambiar aquí si el repositorio se llama de otro modo
+
+NAV = [('index.html','Portada'), ('la-omi.html','La OMI'), ('estados.html','Estados miembros'),
+       ('parlamento.html','Parlamento'), ('cronica.html','Crónica'), ('historia.html','Historia'),
+       ('adhesion.html','Adhesión')]
+
+# ---------------------------------------------------------------- datos
+MIEMBROS = [
+ # corto, oficial, capital, región, ingreso, diputados, idiomas, iniciales, color
+ ('Antiska','Imperio Católico de Antiska','Ciudad de Fragauhston','A Coruña · Castellón · Huelva · Las Palmas de Gran Canaria','22-01-2026','0','Castellano y galego (valenciano cooficial)','AN','#1b3a6f'),
+ ('Arjaña','Arjaña','Ladera del Carmolí','Aragón · Huesca','26-10-2025','3','Español','AR','#7a1f2b'),
+ ('Cilsur','República Federal de Cilsur','MC-Capital de Cilsur','Castilla y León · Segovia','25-01-2025','3','Español, búlgaro, galego','CI','#13507a'),
+ ('Doán','Principado de Doán','La Torre de Doán','Aragón · Teruel','07-07-2026','1','Español','DO','#8a5a1f'),
+ ('Gaztaño','Reino de Gaztaño','Gaztaño','País Vasco · Galicia · C. Valenciana','25-01-2025','2','Español, euskara','GA','#1f5e5a'),
+ ('Guadalhorce','Guadalhorce','Guadalhorce','Andalucía · Málaga','03-09-2026','1','Guadalhorcense, español','GU','#9a6a12'),
+ ('La Casa','La Casa','Madrid','Comunidad de Madrid','01-10-2026','1','Español','LC','#4a2a62'),
+ ('La Cuadricueva','La Cuadricueva','Sin capital','País Vasco · Bizkaia','14-12-2026','0','Euskara, español','CU','#2a6342'),
+ ('La Vall','Reino de La Vall y el Estado Libre del Llobregat','Anguilaria · Losas · Solana','C. Valenciana (Valencia y Alicante) · Barcelona · Comunidad de Madrid','10-08-2026','1','Castellano, valenciano','LV','#a04418'),
+ ('Pilatia','Pilatia','Isla de Cabrera','Illes Balears','06-07-2025','1','Àrab, français, català','PI','#1a6e8c'),
+ ('Punto Aural','Punto Aural','Costà','Catalunya · Barcelona','09-08-2026','1','Català, español, english','PA','#6b2342'),
+ ('Sambea','Monarquía de Sambea','Sambeagrado','C. Valenciana · Valencia','25-09-2026','1','Español, esperanto','SA','#2d4a8a'),
+ ('Santander','Santander','Santander','Cantabria','18-10-2025','1','Español, english, latín','ST','#1d3f66'),
+ ('Reino Templario','Reino Templario','Peñíscola','C. Valenciana · Castellón','23-10-2025','1','Español','TP','#8c1a1a'),
+ ('Unión Carpetana','Unión Carpetana','Plaza Chiloeches','Comunidad de Madrid','02-07-2025','3','Español','UC','#3a5a2a'),
+ ('Valoria','Valoria','—','Portugal · Viseu','08-07-2026','2','Português','VA','#1f6b3a'),
+ ('Zavidia','Reino de Zavidia','—','Comunidad de Madrid','01-08-2026','2','Nederlands, español','ZA','#5a3a1f'),
+]
+
+import json
+
+def e(t): return html.escape(str(t), quote=False)
+
+def ancla(n):
+    return (n.lower().replace(' ','-').replace('ñ','n').replace('á','a')
+             .replace('é','e').replace('í','i').replace('ó','o').replace('ú','u'))
+
+
+# Estados fundadores -> fecha en que volvieron a entrar en la refundacion.
+# Explicito a proposito: antes se deducia de la fecha de ingreso y cualquier
+# correccion de esa fecha hacia desaparecer el distintivo sin avisar.
+FUNDADORES = {'Cilsur': '02-07-2025', 'Gaztaño': '02-07-2025'}
+
+BANDERAS = {
+    'Antiska':'antiska', 'Arjaña':'arjana', 'Cilsur':'cilsur', 'La Cuadricueva':'cuadricueva',
+    'Doán':'doan', 'Gaztaño':'gaztano', 'Guadalhorce':'guadalhorce', 'La Vall':'lavall',
+    'Pilatia':'pilatia', 'Punto Aural':'puntoaural', 'Sambea':'sambea', 'Santander':'santander',
+    'Reino Templario':'templario', 'Unión Carpetana':'carpetana', 'Valoria':'valoria',
+    'Zavidia':'zavidia',
+    # La Casa todavía no tiene bandera publicada en la microwiki
+}
+
+def escudo(ini, color, cls='escudo', nombre=None, ruta='assets/banderas'):
+    # Bandera real del estado; si no la hay, un recuadro con sus iniciales.
+    archivo = BANDERAS.get(nombre)
+    if archivo:
+        return (f'<img class="bandera" src="{ruta}/{archivo}.webp" width="76" height="51" '
+                f'loading="lazy" decoding="async" alt="Bandera de {e(nombre)}">')
+    return f'<span class="bandera sin" style="background:{color}">{e(ini)}</span>'
+
+def shell(archivo, titulo, desc, cuerpo, portada=False, activo=None):
+    def item(h, t):
+        cls = ' class="on"' if h == (activo or archivo) else ''
+        return '<a href="' + h + '"' + cls + '>' + e(t) + '</a>'
+    nav = '\n    '.join(item(h, t) for h, t in NAV)
+    mast = ('' if portada else ' compacta')
+    cabecera = (f'''<div class="wrap">
+    <svg class="crest em-oro" viewBox="0 0 200 200"><use href="#umi-emblema"/></svg>
+    <h1>Organización de Micronaciones Ibéricas</h1>
+    <p class="motto">Una península, muchas banderas</p>
+    <p class="est">Fundada el XXV de enero de MMXXV · Sede en MC-Capital de Cilsur</p>
+  </div>''' if portada else f'''<div class="wrap">
+    <a href="index.html" style="display:flex;align-items:center;gap:16px;color:inherit">
+      <svg class="crest em-oro" viewBox="0 0 200 200"><use href="#umi-emblema"/></svg>
+      <span><h1>Organización de Micronaciones Ibéricas</h1>
+      <p class="est">Portal oficial · {len(MIEMBROS)} estados miembros</p></span>
+    </a>
+  </div>''')
+    return f'''<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(titulo)}</title>
+<meta name="description" content="{html.escape(desc, quote=True)}">
+<link rel="icon" href="assets/emblema.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+{DEFS}
+<div class="ribbon">
+  <div class="wrap">
+    <a href="#">Diario Oficial</a>
+    <a href="parlamento.html#actas">Actas del Parlamento</a>
+    <a href="cronica.html">Prensa</a>
+    <span class="sp"></span>
+    <div class="langs"><a href="#" class="on">ES</a><a href="#">PT</a><a href="#">CA</a><a href="#">GL</a><a href="#">EU</a></div>
+    <a href="ficha.html">Acceso de delegados</a>
+  </div>
+</div>
+
+<header class="masthead{mast}">
+  {cabecera}
+</header>
+
+<nav class="bar" aria-label="Navegación principal">
+  <div class="wrap">
+    {nav}
+  </div>
+</nav>
+
+{cuerpo}
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <div class="fbrand">
+          <svg width="56" height="56" viewBox="0 0 200 200" class="em-oro" style="flex-shrink:0"><use href="#umi-emblema"/></svg>
+          <b>Organización de Micronaciones<br>Ibéricas</b>
+        </div>
+        <p>Organización intermicronacional de los estados ibéricos no simulacionistas de la península y sus islas adyacentes. Fundada en 2025.</p>
+      </div>
+      <div><h4>La OMI</h4><ul>
+        <li><a href="la-omi.html">Qué es la OMI</a></li>
+        <li><a href="la-omi.html#simbolos">Símbolos y heráldica</a></li>
+        <li><a href="la-omi.html#lenguas">Régimen lingüístico</a></li>
+        <li><a href="historia.html">Historia</a></li></ul></div>
+      <div><h4>Instituciones</h4><ul>
+        <li><a href="parlamento.html">Parlamento</a></li>
+        <li><a href="parlamento.html#presidencia">Presidencia</a></li>
+        <li><a href="estados.html">Estados miembros</a></li>
+        <li><a href="adhesion.html">Adhesión</a></li></ul></div>
+      <div><h4>Contacto</h4><ul>
+        <li><a href="https://x.com/OMIparlamento">X · @OMIparlamento</a></li>
+        <li><a href="#">Servidor de Discord</a></li>
+        <li><a href="https://es.micronations.wiki/wiki/Organizaci%C3%B3n_de_Micronaciones_Ib%C3%A9ricas">Ficha en MicroWiki</a></li>
+        <li><a href="adhesion.html#contacto">Escribir a la Secretaría</a></li></ul></div>
+    </div>
+    <div class="fbar">
+      <span>© MMXXVI Organización de Micronaciones Ibéricas</span>
+      <ul><li><a href="#">Aviso legal</a></li><li><a href="#">Privacidad</a></li><li><a href="#">Accesibilidad</a></li></ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>'''
+
+def banner(sc, h2, p, aqui):
+    return f'''<div class="pagehead">
+  <div class="wrap">
+    <p class="migas"><a href="index.html">Portada</a> › {e(aqui)}</p>
+    <span class="sc">{e(sc)}</span>
+    <h2>{h2}</h2>
+    <p>{p}</p>
+  </div>
+</div>'''
+
+# ================================================================ PORTADA
+portada = f'''<div class="lede">
+  <div class="wrap">
+    <div>
+      <span class="sc" style="color:var(--gold-soft)">Declaración de la OMI</span>
+      <h2 style="margin-top:12px">Diecisiete estados,<br>un <em>parlamento común</em></h2>
+      <p class="first">La Organización de Micronaciones Ibéricas es la organización que reúne, total y exclusivamente, a las micronaciones ibéricas no simulacionistas de la península y sus islas adyacentes. Sus cinco lenguas oficiales conviven en pie de igualdad y cada estado acredita delegados ante el Parlamento según su censo.</p>
+      <p>Sucede a la Unión Ibérica (2007–2025) y fue refundada el 2 de julio de 2025.</p>
+      <div class="actions">
+        <a class="btn" href="estados.html">Ver los estados miembros</a>
+        <a class="btn line" href="la-omi.html">Qué es la OMI</a>
+      </div>
+    </div>
+    <div class="seal"><svg width="290" height="290" viewBox="0 0 200 200"><use href="#umi-emblema"/></svg></div>
+  </div>
+</div>
+
+<div class="cifras">
+  <div class="wrap">
+    <div class="cifra"><b>XVII</b><span>Estados miembros</span></div>
+    <div class="cifra"><b>357</b><span>Ciudadanos · 2026</span></div>
+    <div class="cifra"><b>V</b><span>Lenguas oficiales</span></div>
+    <div class="cifra"><b>0,918</b><span>Desarrollo humano</span></div>
+    <div class="cifra"><b>MMXXV</b><span>Año de fundación</span></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <span class="sc">Oficios en ejercicio</span>
+      <h2>Quién gobierna la OMI</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
+      <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los diecisiete estados.</p>
+    </div>
+    <div class="insts">
+      <div class="inst"><span class="sc">Presidencia</span><h3>César Sacristán</h3>
+        <p class="who">Cilsur · desde febrero de 2026</p>
+        <p>Cofundador de la OMI y primer miembro del Parlamento en ejercer dos mandatos presidenciales.</p></div>
+      <div class="inst"><span class="sc">Vicepresidencia</span><h3>Marcos Postigo</h3>
+        <p class="who">Arjaña · desde agosto de 2026</p>
+        <p>Diputado por Arjaña, enclave aragonés de la OMI en la provincia de Huesca.</p></div>
+      <div class="inst"><span class="sc">Secretaría del Parlamento</span><h3>Miguel Soriano</h3>
+        <p class="who">Unión Carpetana · desde julio de 2026</p>
+        <p>Reactivó la organización en julio de 2025 y presidió la OMI entre 2025 y 2026.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:34px">
+      <a class="btn line" href="parlamento.html">Conocer el Parlamento</a></p>
+  </div>
+</section>
+
+<section class="miembros">
+  <div class="wrap">
+    <div class="head">
+      <span class="sc">Directorio</span>
+      <h2>Los estados de la OMI</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
+      <p>Desde Galicia hasta las Baleares, de Cantabria a Viseu. Cada estrella del emblema señala uno.</p>
+    </div>
+    <div class="memgrid">
+      {"".join(f"""<a class="mem" href="estados.html#{ancla(m[0])}">
+        {escudo(m[7], m[8], nombre=m[0])}<b>{e(m[0])}</b><span>{e(m[3])}</span><i>Desde {e(m[4][-4:])}</i></a>""" for m in MIEMBROS)}
+    </div>
+    <div class="otros">
+      <div><h4>Estado observador</h4><p>Imperio de Imbrasia, admitido en mayo de 2026, con capital en Theme.</p></div>
+      <div><h4>Estado asociado</h4><p>Karnia-Rutenia, asociada de facto desde julio de 2025, con sede en Madeira.</p></div>
+      <div><h4>Candidaturas</h4><p>Estados Unidos de Iberia, Ideal, Inspinardo y Vall-Sereny, en examen ante el Parlamento.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="sc">Diario de la OMI</span><h2>Crónica reciente</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+    <div class="cronica">
+      <a class="art" href="cronica.html"><p class="when">14 de diciembre de 2026</p>
+        <h3>Cuadricueva ingresa como decimoséptimo estado</h3>
+        <p>El Parlamento ratifica la adhesión del estado vizcaíno y amplía la representación vasca de la OMI.</p></a>
+      <a class="art" href="cronica.html"><p class="when">12 de diciembre de 2026</p>
+        <h3>Los Estados Unidos de Iberia piden la adhesión</h3>
+        <p>La unión de Árax, Fuertonia y Alexland presenta candidatura formal con capital en Lux.</p></a>
+      <a class="art" href="cronica.html"><p class="when">8 de diciembre de 2026</p>
+        <h3>El Presidente comparece ante el Parlamento</h3>
+        <p>César Sacristán cierra el segundo año desde la refundación con un balance de estabilidad institucional.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="adhesion">
+  <div class="wrap">
+    <div>
+      <span class="sc" style="color:var(--gold-soft)">Puertas abiertas</span>
+      <h2 style="margin-top:12px">¿Representas a una micronación ibérica?</h2>
+      <p>Los estados aspirantes acceden a los canales públicos del Parlamento antes de cumplir los seis meses reglamentarios. La candidatura se examina y se vota en sesión.</p>
+    </div>
+    <a class="btn" href="adhesion.html">Presentar candidatura</a>
+  </div>
+</section>'''
+
+# ================================================================ LA OMI
+la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusivamente por micronaciones ibéricas no simulacionistas.', 'La OMI') + f'''
+<section>
+  <div class="wrap dos">
+    <div class="prosa">
+      <h3>Objeto</h3>
+      <p>La Organización de Micronaciones Ibéricas es una organización intermicronacional cuyo objetivo declarado es constituir <strong>un órgano común para todas las micronaciones de la península ibérica y sus islas adyacentes</strong>.</p>
+      <p>Su rasgo definitorio es la exclusividad: la OMI se forma total y exclusivamente por micronaciones ibéricas <strong>no simulacionistas</strong>, es decir, proyectos que se reivindican como entidades reales y no como ejercicios de simulación.</p>
+      <div class="cita">Un órgano común para todas las micronaciones de la península y sus islas adyacentes.</div>
+
+      <h3>Origen y sucesión</h3>
+      <p>La idea se atribuye a <strong>César Sacristán</strong>, presidente de Cilsur, que la diseñó a principios de diciembre de 2024. El servidor del Parlamento se abrió el 30 de diciembre de aquel año y la organización quedó constituida el <strong>25 de enero de 2025</strong> con tres fundadores: Cilsur, Boronia y Gaztaño.</p>
+      <p>Tras dos meses de inactividad la organización se disolvió el 1 de mayo de 2025, y volvió a levantarse el <strong>2 de julio de 2025</strong>. Esa segunda fundación es la que sigue vigente.</p>
+      <p>La OMI sucede legalmente a la <strong>Unión Ibérica (2007–2025)</strong>, unificada en la organización el 23 de octubre de 2025. De todos los miembros de aquella, sólo el Reino Templario continúa hoy en la OMI.</p>
+      <p>Puedes seguir el detalle completo en la <a href="historia.html">historia de la OMI</a>.</p>
+
+      <h3 id="simbolos">Símbolos</h3>
+      <p>La bandera se compone de tres franjas horizontales iguales —oro, blanco y rojo— con el emblema centrado sobre la franja blanca.</p>
+      <svg class="bandera-grande" viewBox="0 0 900 600"><use href="#umi-bandera"/></svg>
+      <p class="leyenda">Bandera de la OMI. El emblema ocupa aproximadamente un tercio del alto.</p>
+      <div class="paleta">
+        <div style="background:#F7B902;color:#4a3700">#F7B902</div>
+        <div style="background:#FFFFFF;color:#555;border-left:1px solid var(--line);border-right:1px solid var(--line)">#FFFFFF</div>
+        <div style="background:#EC220C;color:#fff">#EC220C</div>
+      </div>
+      <h4>El emblema</h4>
+      <p>Una corona de laurel en oro, abierta por arriba y cruzada por abajo, rodea la silueta de la península ibérica con las Baleares. Sobre ella, <strong>diecisiete estrellas doradas: una por cada estado miembro</strong>, situada sobre la región que ese estado reivindica.</p>
+      <p>El número de estrellas cambia con la OMI. Al ingresar o salir un estado, el emblema se actualiza.</p>
+
+      <h3 id="lenguas">Régimen lingüístico</h3>
+      <p>La OMI reconoce <strong>cinco lenguas oficiales en pie de igualdad</strong>: español, portugués, catalán, gallego y euskera. Ningún idioma tiene precedencia sobre otro en el Parlamento ni en los documentos de la OMI.</p>
+      <ul>
+        <li><strong>Español</strong> — lengua de trabajo mayoritaria del Parlamento</li>
+        <li><strong>Português</strong> — oficial en Valoria</li>
+        <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska</li>
+        <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
+        <li><strong>Euskara</strong> — oficial en Gaztaño y Cuadricueva</li>
+      </ul>
+      <p>Varios estados emplean además otras lenguas en su administración interna, entre ellas el esperanto en Sambea, el neerlandés en Zavidia y el búlgaro en Cilsur.</p>
+    </div>
+
+    <aside class="lateral">
+      <h4>Datos de la OMI</h4>
+      <dl>
+        <dt>Fundación</dt><dd>25 de enero de 2025</dd>
+        <dt>Refundación</dt><dd>2 de julio de 2025</dd>
+        <dt>Predecesora</dt><dd>Unión Ibérica (2007–2025)</dd>
+        <dt>Sede</dt><dd>MC-Capital de Cilsur</dd>
+        <dt>Estados miembros</dt><dd>17</dd>
+        <dt>Observadores</dt><dd>1 · Imbrasia</dd>
+        <dt>Asociados</dt><dd>1 · Karnia-Rutenia</dd>
+        <dt>Población</dt><dd>357 hab. (censo 2026)</dd>
+        <dt>IDH</dt><dd>0,918 — muy alto</dd>
+        <dt>Huso horario</dt><dd>UTC+1</dd>
+        <dt>Lenguas oficiales</dt><dd>5</dd>
+      </dl>
+    </aside>
+  </div>
+</section>'''
+
+# ================================================================ ESTADOS
+fichas = '\n      '.join(f'''<article class="ficha" id="{ancla(m[0])}">
+        {escudo(m[7], m[8], nombre=m[0])}
+        <div><h3><a href="estado-{ancla(m[0])}.html">{e(m[0])}</a>{' <span class="fundador" title="Estado fundador de la OMI">Fundador</span>' if m[0] in FUNDADORES else ''}</h3>{'<p class="oficial">' + e(m[1]) + '</p>' if m[1] != m[0] else ''}
+        <dl><dt>{'Capitales' if '·' in m[2] else 'Capital'}</dt><dd>{e(m[2])}</dd>
+            <dt>Región</dt><dd>{e(m[3])}</dd>
+            <dt>Ingreso</dt><dd>{e(m[4])}</dd>
+            {'<dt>Refundación</dt><dd>' + e(FUNDADORES[m[0]]) + '</dd>' if m[0] in FUNDADORES else ''}
+            <dt>Diputados</dt><dd>{e(m[5])}</dd>
+            <dt>Lenguas</dt><dd>{e(m[6])}</dd></dl></div>
+      </article>''' for m in MIEMBROS)
+
+OTROS = [
+ ('imbrasia',  'Imperio de Imbrasia',            'Observador',            '07-05-2026', 'Theme',                  'Región de Murcia · Cartagena'),
+ ('karnia',    'Karnia-Rutenia',                 'Asociado <em>de facto</em>','19-07-2025','Persenburgo y Grancasa','Madeira'),
+ ('iberia',    'Estados Unidos de Iberia',       'Candidato',             '12-12-2026', 'Lux',                    'Comunidad de Madrid'),
+ ('fuertonia','República de Fuertonia',         'Candidato <span class="enbloque">en los EEUU de Iberia</span>', '17-07-2026', 'Nuevo Alberche', 'Comunidad de Madrid · Castilla y León (Ávila)'),
+ (None,        'República Cantonal del Ideal',    'Candidato',             '03-09-2026', 'Parquerales',            'Región de Murcia'),
+ ('inspinardo','Rep. Democrática de Inspinardo',  'Candidato',             '03-09-2026', 'Inspinardo',             'Región de Murcia'),
+ (None,        'Vall-Sereny',                    'Candidato',             '—',          '—',                      '—'),
+]
+
+def fila_otro(f, nombre, estatuto, desde, capital, region):
+    if f:
+        band = (f'<img class="bandera mini" src="assets/banderas/{f}.webp" width="40" height="27" '
+                f'loading="lazy" decoding="async" alt="Bandera de {e(nombre)}">')
+    else:
+        band = '<span class="bandera mini sin" title="Sin bandera publicada">—</span>'
+    return (f'<tr><td class="cb">{band}</td><td><b>{e(nombre)}</b></td><td>{estatuto}</td>'
+            f'<td>{e(desde)}</td><td>{e(capital)}</td><td>{e(region)}</td></tr>')
+
+filas_otros = '\n        '.join(fila_otro(*o) for o in OTROS)
+
+
+estados = banner('Directorio', 'Estados miembros',
+  'Diecisiete estados plenos, un observador y un asociado, repartidos por la península, las Baleares y Portugal.',
+  'Estados miembros') + f'''
+<section>
+  <div class="wrap">
+    <div class="head"><span class="sc">Miembros plenos</span><h2>Los diecisiete</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
+      <p>Ordenados alfabéticamente. Cada uno acredita delegados ante el Parlamento en función de su censo.</p>
+      <p class="apunte">Los dos estados fundadores, <strong>Cilsur</strong> y <strong>Gaztaño</strong>, ingresaron en la primera fundación y volvieron a entrar en la refundación del 2 de julio de 2025.</p></div>
+    <div class="fichas">
+      {fichas}
+    </div>
+  </div>
+</section>
+
+<section class="miembros">
+  <div class="wrap">
+    <div class="head"><span class="sc">Otros estatutos</span><h2>Observadores, asociados y candidatos</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+    <div class="scrollx">
+    <table class="tabla">
+      <thead><tr><th colspan="2">Estado</th><th>Estatuto</th><th>Desde</th><th>Capital</th><th>Región</th></tr></thead>
+      <tbody>
+        {filas_otros}
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de Árax, <strong>Fuertonia</strong> y Alexland, candidatos por separado antes de unirse. Su entrada está prevista para el <strong>26 o 27 de enero de 2027</strong> y ninguno tiene aún diputados acreditados. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax; Fuertonia solo usa el español y es candidata por derecho propio desde el 17 de julio de 2026. Árax y Alexland no figuran todavía por separado porque no han enviado sus datos. El Ideal y Vall-Sereny no tienen bandera publicada.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="sc">Archivo</span><h2>Antiguos miembros</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+    <div class="scrollx">
+    <table class="tabla">
+      <thead><tr><th>Estado</th><th>Ingreso</th><th>Salida</th><th>Motivo</th></tr></thead>
+      <tbody>
+        <tr><td><b>Alcalá</b> (RDSA)</td><td>02-07-2025</td><td>20-09-2025</td><td>Integrado en la Unión Carpetana</td></tr>
+        <tr><td><b>Rascafría</b></td><td>02-07-2025</td><td>20-09-2025</td><td>Integrado en la Unión Carpetana</td></tr>
+        <tr><td><b>República de Boronia</b></td><td>25-01-2025</td><td>01-05-2025</td><td>Disolución de la primera fundación</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="adhesion">
+  <div class="wrap">
+    <div><span class="sc" style="color:var(--gold-soft)">Ampliación</span>
+      <h2 style="margin-top:12px">La OMI sigue creciendo</h2>
+      <p>Cuadricueva fue el decimoséptimo estado en incorporarse, en diciembre de 2026. Las candidaturas se examinan y se votan en sesión del Parlamento.</p></div>
+    <a class="btn" href="adhesion.html">Cómo adherirse</a>
+  </div>
+</section>'''
+
+# ================================================================ PARLAMENTO
+filas_dip = '\n        '.join(
+  f'<tr><td><b>{e(m[0])}</b></td><td>{e(m[3])}</td><td class="num">{e(m[5])}</td><td>{e(m[4])}</td></tr>'
+  for m in sorted(MIEMBROS, key=lambda x: (-(int(x[5]) if x[5].isdigit() else -1), x[0])))
+total_dip = sum(int(m[5]) for m in MIEMBROS if m[5].isdigit())
+
+parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de la OMI, donde se sientan las delegaciones de los diecisiete estados.', 'Parlamento') + f'''
+<section>
+  <div class="wrap dos">
+    <div class="prosa">
+      <h3>Qué hace</h3>
+      <p>El Parlamento de la OMI es su <strong>poder legislativo</strong>. Aprueba las adhesiones de nuevos estados, elige la Presidencia, la Vicepresidencia y la Secretaría, y resuelve las crisis entre miembros.</p>
+      <p>Cada estado acredita <strong>delegados en función de su censo</strong>. Algunos estados tienen derecho a más escaños de los que ocupan: la representación efectiva depende de que el estado designe a sus diputados.</p>
+      <p>La sede está en MC-Capital de Cilsur. Durante la presidencia de Alejandro de Arramendi se construyó la sede parlamentaria en Minecraft.</p>
+
+      <h3 id="presidencia">La Presidencia</h3>
+      <p>Elegida por el Parlamento. <strong>César Sacristán</strong> es el primer miembro en ejercer dos mandatos presidenciales, el actual desde el 18 de febrero de 2026.</p>
+    </div>
+    <aside class="lateral">
+      <h4>Composición actual</h4>
+      <dl>
+        <dt>Presidente</dt><dd>César Sacristán · Cilsur</dd>
+        <dt>Vicepresidente</dt><dd>Marcos Postigo · Arjaña</dd>
+        <dt>Secretario</dt><dd>Miguel Soriano · U. Carpetana</dd>
+        <dt>Delegaciones</dt><dd>17</dd>
+        <dt>Escaños acreditados</dt><dd>{total_dip}</dd>
+        <dt>Sede</dt><dd>MC-Capital de Cilsur</dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="miembros">
+  <div class="wrap">
+    <div class="head"><span class="sc">Escaños</span><h2>Reparto por estado</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+    <div class="scrollx">
+    <table class="tabla">
+      <caption>Delegaciones acreditadas</caption>
+      <thead><tr><th>Estado</th><th>Región</th><th class="num">Diputados</th><th>Ingreso</th></tr></thead>
+      <tbody>
+        {filas_dip}
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:16px;font-size:14.5px;color:var(--body)">Antiska y La Cuadricueva no han designado diputado todavía; ambas figuran con cero escaños. Ya no queda ningún estado sin cifra.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><span class="sc">Series históricas</span><h2>Quién ha ocupado cada oficio</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+
+    <div class="scrollx" style="margin-bottom:40px">
+    <table class="tabla">
+      <caption>Presidencia</caption>
+      <thead><tr><th class="num">#</th><th>Titular</th><th>Estado</th><th>Partido</th><th>Mandato</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>Centro Cilsuriano</td><td>25-01-2025 — 01-05-2025</td></tr>
+        <tr><td class="num">2</td><td><b>Alejandro de Arramendi</b></td><td>Gaztaño</td><td>P. Nacional Conservador</td><td>07-07-2025 — 26-10-2025</td></tr>
+        <tr><td class="num">3</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td>Izquierda Unida Alcalaína</td><td>26-10-2025 — 18-02-2026</td></tr>
+        <tr><td class="num">—</td><td>Alejandro de Arramendi <em>(interino)</em></td><td>Gaztaño</td><td>P. de la Izquierda</td><td>06-12-2025 — 18-02-2026</td></tr>
+        <tr><td class="num">4</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>Nuevo Camino</td><td class="hoy">18-02-2026 — en ejercicio</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="scrollx" style="margin-bottom:40px">
+    <table class="tabla">
+      <caption>Vicepresidencia</caption>
+      <thead><tr><th class="num">#</th><th>Titular</th><th>Estado</th><th>Mandato</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><b>Miguel Soriano</b></td><td>Alcalá / U. Carpetana</td><td>30-07-2025 — 26-10-2025</td></tr>
+        <tr><td class="num">2</td><td><b>Alejandro de Arramendi</b></td><td>Gaztaño</td><td>26-10-2025 — 29-07-2026</td></tr>
+        <tr><td class="num">3</td><td><b>Marcos Postigo Sánchez</b></td><td>Arjaña</td><td class="hoy">01-08-2026 — en ejercicio</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="scrollx" id="actas">
+    <table class="tabla">
+      <caption>Secretaría del Parlamento</caption>
+      <thead><tr><th class="num">#</th><th>Titular</th><th>Estado</th><th>Mandato</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><b>Alejandro I de Gaztaño</b></td><td>Gaztaño</td><td>25-01-2025 — 02-03-2025</td></tr>
+        <tr><td class="num">2</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>07-07-2025 — 18-02-2026</td></tr>
+        <tr><td class="num">3</td><td><b>Alexandru Tatomir</b></td><td>Unión Carpetana</td><td>18-02-2026 — 08-06-2026</td></tr>
+        <tr><td class="num">4</td><td><b>Marcos Postigo Sánchez</b></td><td>Arjaña</td><td>08-06-2026 — 08-07-2026</td></tr>
+        <tr><td class="num">5</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td class="hoy">08-07-2026 — en ejercicio</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="miembros">
+  <div class="wrap">
+    <div class="head"><span class="sc">Grupos</span><h2>Partidos del Parlamento</h2>
+      <div class="ornament"><span class="l"></span>❖<span class="l"></span></div></div>
+    <div class="prosa" style="max-width:none">
+      <ul style="columns:2;column-gap:46px">
+        <li><strong>Nuevo Camino</strong> — coalición de gobierno desde 2026</li>
+        <li><strong>Pacto Ibérico</strong> — grupo de la Secretaría actual</li>
+        <li><strong>Iberia Vnita</strong></li>
+        <li><strong>Partido Unificado de la OMI</strong> — disuelto por inactividad</li>
+        <li><strong>Partido de la Izquierda de la OMI</strong> (PSU)</li>
+        <li><strong>Partido Nacional Conservador</strong> (PNC)</li>
+        <li><strong>Partido Nacionalista Arjañés</strong> (PNA)</li>
+        <li><strong>Izquierda Unida Carpetana</strong> (IUC)</li>
+        <li><strong>Centro Cilsuriano</strong> (CC)</li>
+      </ul>
+    </div>
+  </div>
+</section>'''
+
+# ================================================================ HISTORIA
+HITOS = [
+ ('2007–2025','La Unión Ibérica','Predecesora legal de la organización. Se unifica en la OMI el 23 de octubre de 2025. De sus miembros, sólo el Reino Templario continúa hoy.'),
+ ('XII · 2024','La idea','César Sacristán, presidente de Cilsur, diseña el proyecto. El servidor del Parlamento se abre el 30 de diciembre.'),
+ ('25 · I · 2025','Primera fundación','A las 20:00, Cilsur, Boronia y Gaztaño constituyen la organización. Alejandro I de Gaztaño asume la Secretaría.'),
+ ('1 · V · 2025','Disolución','Tras dos meses de inactividad la organización queda suspendida hasta nuevo aviso.'),
+ ('2 · VII · 2025','Refundación','César Sacristán contacta con Miguel Soriano, que reactiva el servidor y la organización. Ingresan Rascafría y Pilatia.'),
+ ('7 · VII · 2025','Primer gobierno','Alejandro de Arramendi es elegido presidente y César Sacristán, secretario. Termina el mandato provisional.'),
+ ('18 · VII · 2025','Crisis de Gaztaño','El Reino de Gaztaño sale de la OMI como República Popular Democrática; regresará bajo el Nuevo Régimen.'),
+ ('20 · IX · 2025','Nace la Unión Carpetana','Alcalá y Rascafría se fusionan en un solo estado miembro.'),
+ ('17 · X · 2025','Dimisión','Alejandro de Arramendi adelanta las elecciones y dimite, quedando en funciones.'),
+ ('23 · X · 2025','Unificación con la Unión Ibérica','La organización predecesora se integra en la OMI. Ingresa el Reino Templario.'),
+ ('26 · X · 2025','Nuevos símbolos','Miguel Soriano asume la presidencia, rediseña el emblema y la bandera y presenta Iberovisión. Se funda la Universidad Ibérica.'),
+ ('18 · II · 2026','Segundo mandato','César Sacristán vuelve a la presidencia. Comienza la etapa de estabilidad institucional.'),
+ ('1 · VIII · 2026','Zavidia y nueva vicepresidencia','Ingresa el Reino de Zavidia y Marcos Postigo asume la Vicepresidencia.'),
+ ('14 · XII · 2026','Diecisiete','Cuadricueva ingresa como decimoséptimo estado miembro de la OMI.'),
+]
+tl = '\n      '.join(f'''<div class="tl-item"><p class="y">{e(a)}</p><h3>{e(t)}</h3><p>{e(d)}</p></div>'''
+                   for a,t,d in HITOS)
+
+historia = banner('Anales', 'Historia de la OMI',
+  'De la Unión Ibérica de 2007 a los diecisiete estados de hoy, pasando por una disolución y una refundación.',
+  'Historia') + f'''
+<section class="historia">
+  <div class="wrap">
+    <div class="tl">
+      {tl}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap dos">
+    <div class="prosa">
+      <h3>Las dos fundaciones</h3>
+      <p>La OMI es una organización <strong>fundada dos veces</strong>. La primera, el 25 de enero de 2025, duró poco más de tres meses y se apagó por inactividad. La segunda, el 2 de julio del mismo año, es la que sigue en pie.</p>
+      <p>Entre una y otra hay una continuidad explícita: los mismos impulsores, el mismo servidor y el mismo objetivo. Por eso los estados fundadores conservan como fecha de ingreso la de enero de 2025, y no la de julio.</p>
+      <h3>Las crisis</h3>
+      <p>La etapa 2025 estuvo marcada por dos episodios heredados de la OTMU que afectaron a Gaztaño: la <strong>crisis de Santa Catalina</strong> y la <strong>crisis de Brándel</strong>. Ambas se resolvieron sin romper la OMI.</p>
+      <p>La OMI también ha atravesado periodos de presidencia inactiva, cubiertos mediante presidencias interinas, y la disolución de su principal partido por falta de actividad.</p>
+    </div>
+    <aside class="lateral">
+      <h4>Hitos</h4>
+      <dl>
+        <dt>Fundaciones</dt><dd>2</dd>
+        <dt>Presidencias</dt><dd>4 mandatos · 3 personas</dd>
+        <dt>Secretarías</dt><dd>5 mandatos</dd>
+        <dt>Estados fundadores</dt><dd>Cilsur, Boronia, Gaztaño</dd>
+        <dt>Fundadores vigentes</dt><dd>Cilsur y Gaztaño</dd>
+        <dt>Proyectos comunes</dt><dd>Iberovisión<br>Universidad Ibérica</dd>
+      </dl>
+    </aside>
+  </div>
+</section>'''
+
+# ================================================================ CRÓNICA
+NOTICIAS = [
+ ('14 de diciembre de 2026','Adhesión','Cuadricueva ingresa como decimoséptimo estado miembro',
+  'El Parlamento ratifica la adhesión del estado vizcaíno, que eleva a tres la representación vasca de la OMI. Cuadricueva todavía no ha designado diputado.'),
+ ('12 de diciembre de 2026','Candidaturas','Los Estados Unidos de Iberia formalizan su candidatura',
+  'La unión de Árax, Fuertonia y Alexland presenta su solicitud de ingreso con capital en Lux, en la Comunidad de Madrid. Los tres eran candidatos por separado.'),
+ ('8 de diciembre de 2026','Presidencia','Declaración al cierre del segundo año de la refundación',
+  'César Sacristán comparece ante el Parlamento para hacer balance de su segundo mandato, centrado en el orden y la estabilidad institucional.'),
+ ('10 de agosto de 2026','Adhesión','La Vall se incorpora a la OMI',
+  'El estado valenciano obtiene un escaño en el Parlamento, el tercero de la Comunidad Valenciana junto a Sambea y el Reino Templario.'),
+ ('1 de agosto de 2026','Instituciones','Marcos Postigo asume la Vicepresidencia',
+  'El diputado por Arjaña releva a Alejandro de Arramendi, que ocupaba el cargo desde octubre de 2025.'),
+ ('8 de julio de 2026','Instituciones','Miguel Soriano, nuevo secretario del Parlamento',
+  'El representante de la Unión Carpetana gana la elección del 7 de julio y vuelve a un oficio de la OMI tras su etapa como presidente.'),
+]
+arts = '\n      '.join(f'''<a class="art" href="#"><p class="when">{e(f)} · {e(c)}</p>
+        <h3>{e(t)}</h3><p>{e(d)}</p></a>''' for f,c,t,d in NOTICIAS)
+
+cronica = banner('Diario de la OMI', 'Crónica',
+  'Comunicados del Parlamento, de la Presidencia y de los estados miembros.', 'Crónica') + f'''
+<section>
+  <div class="wrap">
+    <div class="cronica">
+      {arts}
+    </div>
+    <p style="text-align:center;margin-top:46px;color:var(--body);font-size:14.5px">
+      Las entradas anteriores a julio de 2026 están en el archivo del Parlamento.</p>
+  </div>
+</section>'''
+
+# ================================================================ ADHESIÓN
+adhesion = banner('Ampliación', 'Adhesión a la OMI',
+  'Cómo se incorpora una micronación ibérica, qué requisitos debe cumplir y cuánto tarda el proceso.',
+  'Adhesión') + '''
+<section>
+  <div class="wrap dos">
+    <div class="prosa">
+      <h3>Quién puede adherirse</h3>
+      <p>La OMI está abierta a toda micronación <strong>ibérica y no simulacionista</strong>: proyectos radicados en la península, sus islas adyacentes o Portugal, que se reivindiquen como entidades reales.</p>
+      <p>El carácter no simulacionista es el requisito que define a la OMI y no admite excepción.</p>
+
+      <h3>El proceso</h3>
+      <div class="pasos">
+        <div class="paso"><div><h4>Presentar la candidatura</h4>
+          <p>El estado aspirante se dirige a la Secretaría del Parlamento y aporta sus datos básicos: nombre oficial, capital, territorio reivindicado, forma de gobierno, lenguas y censo.</p></div></div>
+        <div class="paso"><div><h4>Periodo de candidato</h4>
+          <p>Durante seis meses el estado figura como candidato oficial. En ese plazo puede acceder a los canales públicos del Parlamento antes incluso de cumplirlos.</p></div></div>
+        <div class="paso"><div><h4>Examen y votación</h4>
+          <p>El Parlamento examina la candidatura y la somete a votación en sesión. La admisión requiere el acuerdo de la cámara.</p></div></div>
+        <div class="paso"><div><h4>Acreditación de delegados</h4>
+          <p>Admitido el estado, designa a sus diputados según su censo y se incorpora al trabajo ordinario del Parlamento.</p></div></div>
+      </div>
+
+      <h3>Otros estatutos</h3>
+      <p>No toda incorporación es plena. La OMI reconoce dos figuras más:</p>
+      <ul>
+        <li><strong>Estado observador</strong> — asiste a las sesiones sin voto. Hoy lo es el Imperio de Imbrasia.</li>
+        <li><strong>Estado asociado</strong> — vinculado a la OMI sin formar parte de ella, con acceso al foro privado. Hoy lo es Karnia-Rutenia.</li>
+      </ul>
+
+      <h3 id="contacto">Escribir a la Secretaría</h3>
+      <p>Rellena la solicitud y la Secretaría del Parlamento la recibirá directamente.
+        También puedes dirigirte al servidor de Discord del Parlamento o a
+        <a href="https://x.com/OMIparlamento">@OMIparlamento</a>.</p>
+      <form class="form" name="adhesion" method="POST" action="gracias.html"
+            data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="adhesion">
+        <p class="trampa" aria-hidden="true">
+          <label>No rellenes este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="fila"><label for="estado">Nombre oficial del estado</label>
+          <input id="estado" name="estado" maxlength="90" placeholder="Principado de…" required></div>
+        <div class="fila"><label for="contacto">Contacto <span class="req">obligatorio</span></label>
+          <input id="contacto" name="contacto" maxlength="90" required
+                 placeholder="Usuario de Discord o correo electrónico">
+          <small>Sin esto la Secretaría no puede responderos.</small></div>
+        <div class="fila"><label for="region">Territorio reivindicado</label>
+          <input id="region" name="region" maxlength="90" placeholder="Comunidad autónoma y provincia"></div>
+        <div class="fila"><label for="gobierno">Forma de gobierno</label>
+          <input id="gobierno" name="gobierno" maxlength="60" placeholder="Monarquía, república…"></div>
+        <div class="fila"><label for="censo">Censo aproximado</label>
+          <input id="censo" name="censo" type="number" min="1" max="100000" placeholder="25"></div>
+        <div class="fila"><label for="web">Página o wiki del estado</label>
+          <input id="web" name="web" type="url" maxlength="200" placeholder="https://…"></div>
+        <div class="fila"><label for="motivo">Por qué queréis entrar en la OMI</label>
+          <textarea id="motivo" name="motivo" rows="4" maxlength="900"></textarea></div>
+        <div class="fila check">
+          <label><input type="checkbox" name="nosimulacionista" value="sí" required>
+            <span>Declaramos que nuestro estado <strong>no es simulacionista</strong>.</span></label></div>
+        <button class="btn" type="submit">Enviar candidatura</button>
+      </form>
+    </div>
+
+    <aside class="lateral">
+      <h4>En cifras</h4>
+      <dl>
+        <dt>Plazo de candidatura</dt><dd>6 meses</dd>
+        <dt>Candidaturas abiertas</dt><dd>4</dd>
+        <dt>Última adhesión</dt><dd>Cuadricueva<br>14 de diciembre de 2026</dd>
+        <dt>Admisiones en 2026</dt><dd>9 estados</dd>
+        <dt>Decide</dt><dd>El Parlamento, en sesión</dd>
+      </dl>
+    </aside>
+  </div>
+</section>'''
+
+gracias = banner('Candidatura recibida', 'Gracias',
+  'Vuestra solicitud ha llegado a la Secretar\u00eda del Parlamento de la OMI.', 'Gracias') + \
+"""
+<section>
+  <div class="wrap prosa" style="text-align:center">
+    <h3>Qu\u00e9 pasa ahora</h3>
+    <p>La Secretar\u00eda revisar\u00e1 los datos y se pondr\u00e1 en contacto con vosotros. A partir de ah\u00ed
+    empieza el periodo de seis meses como estado candidato, durante el cual pod\u00e9is acceder a los
+    canales p\u00fablicos del Parlamento.</p>
+    <p>Si en unos d\u00edas no hab\u00e9is recibido respuesta, escribid a
+    <a href="https://x.com/OMIparlamento">@OMIparlamento</a>.</p>
+    <p style="margin-top:34px">
+      <a class="btn" href="index.html">Volver a la portada</a>
+      <a class="btn line" href="adhesion.html">Leer el proceso</a></p>
+  </div>
+</section>"""
+
+# ---- lo que manda cada delegación, por encima de la microwiki (norma 18-12-2026)
+RUTA_DELEG = pathlib.Path(__file__).parent / 'datos' / 'delegaciones.json'
+DELEGACIONES = {}
+if RUTA_DELEG.exists():
+    DELEGACIONES = {k: v for k, v in
+                    json.loads(RUTA_DELEG.read_text(encoding='utf-8')).items()
+                    if not k.startswith('_')}
+
+# campos de la tupla MIEMBROS que una delegación puede sobrescribir
+_CAMPOS_TUPLA = {'oficial': 1, 'capital': 2, 'region': 3,
+                 'ingreso': 4, 'diputados': 5, 'lenguas': 6}
+
+def _aplicar_delegaciones():
+    """Sobrescribe MIEMBROS y DETALLE con lo enviado por cada delegación."""
+    global MIEMBROS
+    nuevos = []
+    for m in MIEMBROS:
+        d = DELEGACIONES.get(m[0])
+        if d:
+            m = list(m)
+            for clave, idx in _CAMPOS_TUPLA.items():
+                if d.get(clave):
+                    m[idx] = d[clave]
+            m = tuple(m)
+        nuevos.append(m)
+    MIEMBROS = nuevos
+    for nombre, d in DELEGACIONES.items():
+        ficha = DETALLE.setdefault(nombre, {})
+        for clave, valor in d.items():
+            if clave in _CAMPOS_TUPLA or clave == 'recibido' or not valor:
+                continue
+            ficha[clave] = valor
+        ficha['fuente'] = 'la delegación'
+        if d.get('recibido'):
+            ficha['recibido'] = d['recibido']
+
+# ======================================================= páginas de estado
+# Lo que cada delegación ha ido mandando y no cabía en la ficha resumida.
+DETALLE = {
+ 'Antiska': dict(
+     jefe='Emperador Ricardo I', gobierno='Monarquía absoluta',
+     lema='Solo por encima del Emperador está Dios',
+     moneda='Euro', fundacion='1 de febrero de 2025, a las 21:40', habitantes='33',
+     ensenas=[('antiska','Bandera nacional, de paz'),
+              ('antiska-guerra','Bandera de guerra'),
+              ('antiska-civil','Bandera civil'),
+              ('antiska-escudo','Escudo de armas')],
+     fuente='la delegación'),
+ 'Sambea': dict(
+     gobierno='Monarquía con Consejo de Ministros', lema='Processus Confidunt',
+     moneda='Sambos', norma='Fueros de Sambea',
+     territorios='Lucastan, Comodela, Valgraŝ, Novaria y Amelêtl',
+     patrona='Santa Teresa de Lisieux', deporte='Kres Encliving',
+     web='https://sambea.netlify.app', fuente='la delegación'),
+ 'Cilsur': dict(
+     moneda='Euro', fundacion='7 de octubre de 2022', habitantes='51',
+     cargo='Aporta la Presidencia de la OMI: <strong>César Sacristán</strong>, presidente desde el 18 de febrero de 2026, en su segundo mandato.',
+     fuente='la microwiki'),
+ 'Gaztaño': dict(jefe='Rey Alejandro I de Arramendi', fuente='la delegación'),
+ 'La Vall': dict(diputado='Eiden I de La Vall', fuente='la delegación'),
+ 'Arjaña': dict(
+     cargo='Aporta la Vicepresidencia de la OMI: <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026.',
+     fuente='la microwiki'),
+ 'La Cuadricueva': dict(fuente='la delegación'),
+}
+
+_aplicar_delegaciones()
+
+# Campos que debería tener toda ficha completa; los que falten se piden al final.
+DESEABLES = [('jefe','jefe de Estado'), ('gobierno','forma de gobierno'),
+             ('lema','lema'), ('fundacion','fecha de fundación'),
+             ('moneda','moneda'), ('habitantes','número de habitantes')]
+
+ETIQUETAS = [('jefe','Jefe de Estado'), ('gobierno','Forma de gobierno'),
+             ('lema','Lema'), ('fundacion','Fundación'), ('moneda','Moneda'),
+             ('habitantes','Habitantes'), ('norma','Norma fundamental'),
+             ('territorios','Territorios internos'), ('patrona','Patrona'),
+             ('deporte','Deporte nacional')]
+
+def pagina_estado(m):
+    corto, oficial, capital, region, ingreso, dip, lenguas, ini, color = m
+    d = DETALLE.get(corto, {})
+    arch = 'estado-' + ancla(corto) + '.html'
+
+    img = BANDERAS.get(corto)
+    if img:
+        ensena = ('<img class="epag-bandera" src="assets/banderas/' + img + '.webp" '
+                  'width="300" height="200" alt="Bandera de ' + e(corto) + '">')
+        pie = 'Bandera nacional'
+    else:
+        ensena = ('<span class="epag-bandera sin" style="background:' + color + '">'
+                  + e(ini) + '</span>')
+        pie = 'Sin bandera publicada'
+
+    fund = ('<dt>Refundación</dt><dd>' + e(FUNDADORES[corto]) + '</dd>'
+            if corto in FUNDADORES else '')
+    insignia = (' <span class="fundador" title="Estado fundador de la OMI">Fundador</span>'
+                if corto in FUNDADORES else '')
+    etiq_cap = 'Capitales' if '·' in capital else 'Capital'
+
+    extra = ''.join('<dt>' + et + '</dt><dd>' + e(d[k]) + '</dd>'
+                    for k, et in ETIQUETAS if d.get(k))
+    if d.get('web'):
+        extra += ('<dt>Sitio web</dt><dd><a href="' + d['web'] + '" rel="noopener">'
+                  + e(d['web'].split('//')[-1]) + '</a></dd>')
+    bloque_extra = ('\n  <section class="wrap epag-seccion">\n'
+                    '    <h3 class="epag-h3">Más datos</h3>\n'
+                    '    <dl class="epag-dl">' + extra + '</dl>\n'
+                    '  </section>') if extra else ''
+
+    bloque_ens = ''
+    if d.get('ensenas'):
+        tarj = '\n      '.join(
+            '<figure><img src="assets/banderas/' + a + '.webp" width="180" height="120" '
+            'loading="lazy" alt="' + e(t) + ' de ' + e(corto) + '">'
+            '<figcaption>' + e(t) + '</figcaption></figure>'
+            for a, t in d['ensenas'])
+        bloque_ens = ('\n  <section class="wrap epag-seccion">\n'
+                      '    <h3 class="epag-h3">Enseñas</h3>\n'
+                      '    <div class="epag-ensenas">\n      ' + tarj + '\n    </div>\n'
+                      '  </section>')
+
+    quien = (' Su diputado acreditado es <strong>' + e(d['diputado']) + '</strong>.'
+             if d.get('diputado') else '')
+    if dip == '0':
+        rep = ('<strong>' + e(corto) + '</strong> no ha designado diputado todavía, '
+               'así que no ocupa escaño en el Parlamento.')
+    elif dip == '1':
+        rep = ('<strong>' + e(corto) + '</strong> ocupa <strong>un escaño</strong> '
+               'en el Parlamento.' + quien)
+    else:
+        rep = ('<strong>' + e(corto) + '</strong> ocupa <strong>' + e(dip)
+               + ' escaños</strong> en el Parlamento.' + quien)
+    if d.get('cargo'):
+        rep += ' ' + d['cargo']
+
+    faltan = [et for k, et in DESEABLES if not d.get(k)]
+    if faltan:
+        lista = (faltan[0] if len(faltan) == 1
+                 else ', '.join(faltan[:-1]) + ' ni ' + faltan[-1])
+        hueco = ('\n  <section class="wrap epag-seccion">\n'
+                 '    <div class="epag-falta">\n'
+                 '      <h3>Esta ficha está incompleta</h3>\n'
+                 '      <p>De ' + e(corto) + ' no consta ' + lista + '. Si representas a '
+                 'este estado y quieres completarla, haz llegar los datos que falten a la '
+                 'Secretaría: se publican tal y como los mande la delegación.</p>\n'
+                 '      <p><a class="btn line" href="ficha.html">Completar esta ficha</a></p>\n'
+                 '    </div>\n  </section>')
+    else:
+        hueco = ''
+
+    fuente = ('<p class="epag-fuente">Datos facilitados por ' + e(d['fuente']) + '.</p>'
+              if d.get('fuente') else
+              '<p class="epag-fuente">Datos tomados de la microwiki de la OMI; la '
+              'delegación no los ha confirmado todavía.</p>')
+
+    cuerpo = ('<div class="pagehead">\n    <div class="wrap">\n'
+      '      <p class="migas"><a href="index.html">Portada</a> › '
+      '<a href="estados.html">Estados miembros</a> › ' + e(corto) + '</p>\n'
+      '      <span class="sc">Estado miembro</span>\n'
+      '      <h2>' + e(corto) + insignia + '</h2>\n'
+      '      <p>' + (e(oficial) if oficial != corto else 'Miembro de pleno derecho de la OMI') + '</p>\n'
+      '    </div>\n  </div>\n\n'
+      '  <section class="wrap epag-cabeza">\n'
+      '    <figure class="epag-ensena">' + ensena + '<figcaption>' + pie + '</figcaption></figure>\n'
+      '    <dl class="epag-dl">\n'
+      '      <dt>' + etiq_cap + '</dt><dd>' + e(capital) + '</dd>\n'
+      '      <dt>Territorio reivindicado</dt><dd>' + e(region) + '</dd>\n'
+      '      <dt>Ingreso en la OMI</dt><dd>' + e(ingreso) + '</dd>\n'
+      '      ' + fund + '\n'
+      '      <dt>Diputados</dt><dd>' + e(dip) + '</dd>\n'
+      '      <dt>Lenguas oficiales</dt><dd>' + e(lenguas) + '</dd>\n'
+      '    </dl>\n  </section>\n\n'
+      '  <section class="wrap epag-seccion">\n'
+      '    <h3 class="epag-h3">En el Parlamento</h3>\n'
+      '    <p class="epag-p">' + rep + '</p>\n'
+      '    <p class="epag-p"><a class="btn line" href="parlamento.html">Ver el Parlamento</a></p>\n'
+      '  </section>'
+      + bloque_extra + bloque_ens + hueco +
+      '\n  <section class="wrap epag-seccion">\n    ' + fuente + '\n'
+      '    <p class="epag-p"><a href="estados.html">← Volver a los estados miembros</a></p>\n'
+      '  </section>')
+
+    titulo = corto + ' · Organización de Micronaciones Ibéricas'
+    desc = (oficial + ', estado miembro de la OMI desde el ' + ingreso
+            + '. Capital: ' + capital + '. Territorio: ' + region + '.')
+    return arch, titulo, desc, cuerpo
+
+# ======================================================= formulario de ficha
+# Para estados YA miembros que quieren completar o corregir su ficha.
+# Los name= coinciden con las claves de datos/delegaciones.json: _importar.py
+# los vuelca sin traducir nada.
+CAMPOS_FICHA = [
+ ('oficial',    'Nombre oficial completo', 'Reino de…',                       90),
+ ('capital',    'Capital o capitales',     'Separa varias con ·',             90),
+ ('region',     'Territorio reivindicado', 'Comunidad autónoma y provincia',  120),
+ ('lenguas',    'Lenguas oficiales',       'Castellano, euskara…',            90),
+ ('diputados',  'Diputados acreditados',   'Un número; 0 si no tenéis',        3),
+ ('diputado',   'Nombre del diputado',     'Si ya está designado',            90),
+ ('jefe',       'Jefe de Estado',          'Rey…, Presidente…',               90),
+ ('gobierno',   'Forma de gobierno',       'Monarquía, república…',           60),
+ ('lema',       'Lema',                    '',                                90),
+ ('fundacion',  'Fecha de fundación',      'Del estado, no del ingreso',      60),
+ ('moneda',     'Moneda',                  '',                                40),
+ ('habitantes', 'Habitantes',              '',                                 6),
+ ('norma',      'Norma fundamental',       'Constitución, fueros…',           60),
+ ('territorios','Territorios internos',    'Provincias o regiones propias',  160),
+ ('patrona',    'Patrón o patrona',        '',                                60),
+ ('deporte',    'Deporte nacional',        '',                                60),
+ ('web',        'Sitio web',               'https://',                        90),
+]
+
+def _campo(n, et, ph, ml):
+    ph = f' placeholder="{e(ph)}"' if ph else ''
+    return (f'<div class="fila"><label for="f-{n}">{e(et)}</label>'
+            f'<input id="f-{n}" name="{n}" maxlength="{ml}"{ph}></div>')
+
+_opciones = '\n            '.join(
+    f'<option value="{e(m[0])}">{e(m[0])}</option>' for m in MIEMBROS)
+_campos = '\n          '.join(_campo(*c) for c in CAMPOS_FICHA)
+
+_lista_campos = '\n        '.join(
+    f'<li><strong>{e(et)}</strong></li>' for _, et, _, _ in CAMPOS_FICHA)
+
+ficha_form = banner('Delegaciones', 'Completar la ficha de un estado',
+  'Para los estados que ya son miembros. Lo que mande la delegación sustituye a lo que figure en el sitio.',
+  'Ficha de estado') + f"""
+  <section>
+    <div class="wrap" style="max-width:760px">
+      <p class="epag-p">Rellenad solo lo que queráis cambiar o añadir: <strong>los campos
+      vacíos no borran nada</strong>, se quedan como están.</p>
+
+      <h3 class="epag-h3">Cómo enviarla</h3>
+      <p class="epag-p">El portal se publica desde GitHub, y el formulario vive allí. Al
+      enviarlo se abre una incidencia con vuestros datos; la Secretaría comprueba que
+      quien escribe representa al estado y, en cuanto lo aprueba, la página de vuestro
+      estado se actualiza sola.</p>
+      <p class="epag-p">
+        <a class="btn" href="https://github.com/{REPO_GITHUB}/issues/new?template=ficha.yml"
+           rel="noopener">Abrir el formulario</a></p>
+      <p class="epag-p" style="font-size:14px">Hace falta una cuenta de GitHub, que es
+      gratuita. Si preferís no crearla, mandad los datos por Discord a la Secretaría y
+      los cursa por vosotros.</p>
+
+      <h3 class="epag-h3">Qué podéis rellenar</h3>
+      <ul class="epag-lista">
+        {_lista_campos}
+      </ul>
+      <p class="epag-p" style="font-size:14px">La <strong>fecha de ingreso</strong> no
+      está en la lista a propósito: la fija el Parlamento al admitiros, no la delegación.
+      Si creéis que la que figura es incorrecta, decídselo a la Secretaría.</p>
+
+      <p class="nota">Lo que enviéis se publica tal cual en la página de vuestro estado,
+      con la fecha y la mención de que lo facilitó la delegación. El contacto y las notas
+      no se publican.</p>
+    </div>
+  </section>"""
+
+gracias_ficha = banner('Ficha recibida', 'Gracias',
+  'Los datos han llegado a la Secretaría del Parlamento de la OMI.', 'Ficha recibida') + """
+  <section>
+    <div class="wrap prosa" style="text-align:center">
+      <h3>Qué pasa ahora</h3>
+      <p>La Secretaría comprobará que quien escribe representa al estado y publicará los
+      datos en su página. Lo enviado por una delegación sustituye a lo que hubiera antes.</p>
+      <p>Si veis algo mal publicado, volved a enviar el formulario: el último envío manda.</p>
+      <p style="margin-top:34px">
+        <a class="btn" href="estados.html">Ver los estados miembros</a>
+        <a class="btn line" href="index.html">Volver a la portada</a></p>
+    </div>
+  </section>"""
+
+# ================================================================ escritura
+PAGINAS = [
+ ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
+  'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, cinco lenguas y un parlamento común desde 2025.', portada, True),
+ ('la-omi.html','La OMI · Organización de Micronaciones Ibéricas',
+  'Qué es la Organización de Micronaciones Ibéricas: objeto, origen, símbolos y régimen lingüístico.', la_omi, False),
+ ('estados.html','Estados miembros · Organización de Micronaciones Ibéricas',
+  'Los diecisiete estados miembros de la OMI, más observadores, asociados, candidatos y antiguos miembros.', estados, False),
+ ('parlamento.html','Parlamento · Organización de Micronaciones Ibéricas',
+  'El Parlamento de la OMI: composición, reparto de escaños y series históricas de la Presidencia, la Vicepresidencia y la Secretaría.', parlamento, False),
+ ('cronica.html','Crónica · Organización de Micronaciones Ibéricas',
+  'Comunicados del Parlamento, de la Presidencia y de los estados miembros de la OMI.', cronica, False),
+ ('historia.html','Historia · Organización de Micronaciones Ibéricas',
+  'Historia de la Organización de Micronaciones Ibéricas desde la Unión Ibérica de 2007 hasta hoy.', historia, False),
+ ('adhesion.html','Adhesión · Organización de Micronaciones Ibéricas',
+  'Cómo adherirse a la Organización de Micronaciones Ibéricas: requisitos, proceso y estatutos de observador y asociado.', adhesion, False),
+ ('ficha.html','Completar la ficha de un estado · Organización de Micronaciones Ibéricas',
+  'Formulario para que las delegaciones de los estados miembros completen o corrijan los datos de su ficha en el portal de la OMI.', ficha_form, False),
+ ('gracias-ficha.html','Ficha recibida · Organización de Micronaciones Ibéricas',
+  'Confirmación de envío de los datos de un estado miembro a la Secretaría del Parlamento de la OMI.', gracias_ficha, False),
+ ('gracias.html','Candidatura recibida · Organización de Micronaciones Ibéricas',
+  'Confirmación de envío de una candidatura de adhesión a la Organización de Micronaciones Ibéricas.', gracias, False),
+]
+
+if __name__ == '__main__':
+    for archivo, titulo, desc, cuerpo, portada_flag in PAGINAS:
+        pathlib.Path(archivo).write_text(shell(archivo, titulo, desc, cuerpo, portada_flag), encoding='utf-8')
+        print(f'  {archivo:26} {len(pathlib.Path(archivo).read_text(encoding="utf-8")):7,} bytes')
+    for m in MIEMBROS:
+        archivo, titulo, desc, cuerpo = pagina_estado(m)
+        pathlib.Path(archivo).write_text(
+            shell(archivo, titulo, desc, cuerpo, False, activo='estados.html'), encoding='utf-8')
+        print(f'  {archivo:26} {len(pathlib.Path(archivo).read_text(encoding="utf-8")):7,} bytes')
+    print(f'\n{len(PAGINAS)} generales + {len(MIEMBROS)} de estado = {len(PAGINAS)+len(MIEMBROS)} páginas.')

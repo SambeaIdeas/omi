@@ -1,0 +1,119 @@
+name: Ficha de un estado miembro
+description: Para que una delegación complete o corrija los datos de su estado en el portal.
+title: "Ficha: "
+labels: [ficha]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rellena solo lo que quieras cambiar o añadir. **Los campos vacíos no borran nada.**
+        Lo que envíe una delegación sustituye a lo que haya en el sitio.
+  - type: dropdown
+    id: estado
+    attributes:
+      label: Estado
+      options:
+        - Antiska
+        - Arjaña
+        - Cilsur
+        - Doán
+        - Gaztaño
+        - Guadalhorce
+        - La Casa
+        - La Cuadricueva
+        - La Vall
+        - Pilatia
+        - Punto Aural
+        - Sambea
+        - Santander
+        - Reino Templario
+        - Unión Carpetana
+        - Valoria
+        - Zavidia
+    validations:
+      required: true
+  - type: input
+    id: oficial
+    attributes:
+      label: Nombre oficial completo
+      placeholder: Reino de…
+  - type: input
+    id: capital
+    attributes:
+      label: Capital o capitales
+      placeholder: Separa varias con ·
+  - type: input
+    id: region
+    attributes:
+      label: Territorio reivindicado
+      placeholder: Comunidad autónoma y provincia
+  - type: input
+    id: lenguas
+    attributes:
+      label: Lenguas oficiales
+      placeholder: Castellano, euskara…
+  - type: input
+    id: diputados
+    attributes:
+      label: Diputados acreditados
+      placeholder: Un número; 0 si no tenéis
+  - type: input
+    id: diputado
+    attributes:
+      label: Nombre del diputado
+      placeholder: Si ya está designado
+  - type: input
+    id: jefe
+    attributes:
+      label: Jefe de Estado
+      placeholder: Rey…, Presidente…
+  - type: input
+    id: gobierno
+    attributes:
+      label: Forma de gobierno
+      placeholder: Monarquía, república…
+  - type: input
+    id: lema
+    attributes:
+      label: Lema
+  - type: input
+    id: fundacion
+    attributes:
+      label: Fecha de fundación
+      placeholder: Del estado, no del ingreso
+  - type: input
+    id: moneda
+    attributes:
+      label: Moneda
+  - type: input
+    id: habitantes
+    attributes:
+      label: Habitantes
+  - type: input
+    id: norma
+    attributes:
+      label: Norma fundamental
+      placeholder: Constitución, fueros…
+  - type: input
+    id: territorios
+    attributes:
+      label: Territorios internos
+      placeholder: Provincias o regiones propias
+  - type: input
+    id: patrona
+    attributes:
+      label: Patrón o patrona
+  - type: input
+    id: deporte
+    attributes:
+      label: Deporte nacional
+  - type: input
+    id: web
+    attributes:
+      label: Sitio web
+      placeholder: https://
+  - type: textarea
+    id: notas
+    attributes:
+      label: Cualquier otra cosa
+      placeholder: Enseñas adicionales, correcciones, lo que no encaje arriba
