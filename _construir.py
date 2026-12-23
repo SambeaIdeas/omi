@@ -306,6 +306,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <li><strong>Esperanto</strong> — oficial en Sambea y Arjaña</li>
         <li><strong>Toki pona</strong> — oficial en Arjaña</li>
         <li><strong>Caló</strong> — oficial en Arjaña, en una sola provincia</li>
+        <li><strong>Carpetano</strong> y <strong>cosladino</strong> — oficiales en la Unión Carpetana</li>
       </ul>
       <p>Varios estados emplean además otras lenguas en su administración interna, entre ellas el esperanto en Sambea, el neerlandés en Zavidia y el búlgaro en Cilsur.</p>
     </div>
