@@ -346,8 +346,6 @@ OTROS = [
  ('imbrasia',  'Imperio de Imbrasia',            'Observador',            '07-05-2026', 'Theme',                  'Región de Murcia · Cartagena'),
  ('karnia',    'Karnia-Rutenia',                 'Asociado <em>de facto</em>','19-07-2025','Persenburgo y Grancasa','Madeira'),
  ('iberia',    'Estados Unidos de Iberia',       'Candidato',             '12-12-2026', 'Lux',                    'Comunidad de Madrid'),
- ('fuertonia','República de Fuertonia',         'Candidato <span class="enbloque">en los EEUU de Iberia</span>', '17-07-2026', 'Nuevo Alberche', 'Comunidad de Madrid · Castilla y León (Ávila)'),
- ('alexland', 'República Democrática de Alexland', 'Candidato <span class="enbloque">en los EEUU de Iberia</span>', '26-07-2026', 'Alexland Centro', 'Cataluña · Tarragona'),
  (None,        'República Cantonal del Ideal',    'Candidato',             '03-09-2026', 'Parquerales',            'Región de Murcia'),
  ('inspinardo','Rep. Democrática de Inspinardo',  'Candidato',             '03-09-2026', 'Inspinardo',             'Región de Murcia'),
 ]
@@ -391,7 +389,7 @@ estados = banner('Directorio', 'Estados miembros',
       </tbody>
     </table>
     </div>
-    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de Árax, <strong>Fuertonia</strong> y <strong>Alexland</strong>, candidatos por separado antes de unirse, y ninguno tiene aún diputados acreditados. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día, y el Parlamento no lo ha fijado. Fuertonia es candidata por derecho propio desde el 17 de julio de 2026 y Alexland desde el 26 de julio; <strong>Árax</strong> no figura por separado porque no ha enviado sus datos. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
+    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de tres estados que fueron candidatos por separado y concurren ya como uno solo: <strong>Árax</strong>, <strong>Fuertonia</strong> (Nuevo Alberche; Madrid y Ávila; candidata desde el 17 de julio de 2026) y <strong>Alexland</strong> (Alexland Centro; Tarragona; desde el 26 de julio). Por eso figuran bajo una sola línea y no por separado. Ninguno tiene aún diputados acreditados. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día y el Parlamento no lo ha fijado. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
   </div>
 </section>
 
