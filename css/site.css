@@ -447,3 +447,50 @@ nav.bar a{white-space:nowrap}
   .voz-col2 .voz-cuerpo{column-count:1}
   .voz-cuerpo p{text-align:left}
 }
+
+/* ---------------------------------------------------------------- *
+ *  OMI-Cuentas                                                      *
+ * ---------------------------------------------------------------- */
+.cu{max-width:560px;margin:0 auto;padding:40px 20px 72px}
+.cu-ancho{max-width:900px}
+.cu h2{font:400 34px/1.15 var(--serif);color:var(--ink);margin:0 0 8px}
+.cu-sub{font:400 16px/1.55 var(--serif);color:var(--body);margin:0 0 26px}
+.cu-caja{border:1px solid var(--line);background:#fff;border-radius:6px;padding:26px}
+.cu-campo{margin:0 0 16px}
+.cu-campo label{display:block;font:600 11px/1 var(--sans);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--body);margin:0 0 6px}
+.cu-campo input,.cu-campo textarea{width:100%;box-sizing:border-box;
+  font:400 15px/1.45 var(--sans);color:var(--ink);background:var(--ivory);
+  border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.cu-campo textarea{min-height:68px;resize:vertical}
+.cu-campo input:focus,.cu-campo textarea:focus{outline:2px solid var(--gold-soft);
+  outline-offset:1px;border-color:var(--gold)}
+.cu-campo small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--body);margin:5px 0 0}
+.cu-bot{font:600 12px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;
+  background:var(--crimson);color:#fff;border:0;border-radius:4px;padding:13px 22px;
+  cursor:pointer}
+.cu-bot:hover{background:var(--crimson-dark)}
+.cu-bot:disabled{opacity:.55;cursor:default}
+.cu-bot2{background:transparent;color:var(--body);border:1px solid var(--line)}
+.cu-bot2:hover{background:var(--parch);color:var(--ink)}
+.cu-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 0}
+.cu-enlace{background:0;border:0;padding:0;font:400 14px/1 var(--sans);
+  color:var(--crimson);text-decoration:underline;cursor:pointer}
+.cu-aviso{font:400 14.5px/1.5 var(--sans);border-radius:4px;padding:12px 14px;margin:0 0 18px}
+.cu-info{background:var(--parch);color:var(--ink);border:1px solid var(--line)}
+.cu-mal{background:#fdeceb;color:#8E1205;border:1px solid #f0c0bb}
+.cu-bien{background:#eef6ec;color:#1f5c23;border:1px solid #c6e0c3}
+.cu-quien{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  border:1px solid var(--ink);background:var(--parch);border-radius:6px;
+  padding:14px 18px;margin:0 0 24px}
+.cu-quien b{font:400 23px/1.1 var(--serif);color:var(--ink)}
+.cu-quien span{font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--body)}
+.cu-rej{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.cu-rej .cu-ancho2{grid-column:1/-1}
+.cu-grupo{border-top:1px solid var(--line);margin:26px 0 18px;padding:16px 0 0}
+.cu-grupo h3{font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.cu-nota{font:400 13.5px/1.55 var(--sans);color:var(--body);
+  border-left:3px solid var(--gold-soft);padding:2px 0 2px 13px;margin:0 0 20px}
+@media(max-width:640px){.cu-rej{grid-template-columns:1fr}}

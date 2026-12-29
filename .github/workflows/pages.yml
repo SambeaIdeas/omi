@@ -34,6 +34,9 @@ jobs:
           mkdir -p dist/assets
           cp *.html dist/
           cp -r css dist/
+          # js/ hace falta desde que existe OMI-Cuentas; _defs.html no se publica.
+          mkdir -p dist/js
+          cp js/*.js dist/js/
           cp -r assets/banderas dist/assets/
           cp assets/emblema.svg dist/assets/
           cp datos/delegaciones.json dist/

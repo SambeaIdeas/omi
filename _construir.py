@@ -176,7 +176,7 @@ def shell(archivo, titulo, desc, cuerpo, portada=False, activo=None):
     <a href="cronica.html">Prensa</a>
     <span class="sp"></span>
     <div class="langs"><a href="#" class="on">ES</a><a href="#">PT</a><a href="#">CA</a><a href="#">GL</a><a href="#">EU</a></div>
-    <a href="ficha.html">Acceso de delegados</a>
+    <a href="entrada.html">Acceso de delegados</a>
   </div>
 </div>
 
@@ -1105,6 +1105,213 @@ VOZ_CUERPO = '''
 </div></div>
 '''
 
+# ---- OMI-Cuentas: entrada y panel de delegación ---------------------
+ENTRADA_CUERPO = '''
+<div class="cu">
+  <h2>Acceso de delegaciones</h2>
+  <p class="cu-sub">Cada estado miembro tiene una cuenta. Entra con el correo que
+  registró la Secretaría para completar o corregir la ficha de tu estado.</p>
+
+  <div class="cu-caja">
+    <div id="aviso" class="cu-aviso" hidden></div>
+
+    <form id="entrar">
+      <div class="cu-campo">
+        <label for="correo">Correo de la delegación</label>
+        <input id="correo" type="email" autocomplete="username" required>
+      </div>
+      <div class="cu-campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="cu-fila">
+        <button class="cu-bot" id="btn" type="submit">Entrar</button>
+        <button class="cu-enlace" id="olvido" type="button">He olvidado la contraseña</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="cu-nota" style="margin-top:22px">¿Tu estado no tiene cuenta todavía?
+  Escribe a la Secretaría. Mientras tanto, la ficha se puede mandar por
+  <a href="ficha.html">el formulario abierto</a>.</p>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano } from './js/omi-cuentas.js';
+
+const caja = document.getElementById('aviso');
+const form = document.getElementById('entrar');
+const btn  = document.getElementById('btn');
+let A = null;
+
+try {
+  A = await arranca();
+} catch (e) {
+  aviso(caja, 'Las cuentas todavía no están configuradas. Avisa a la Secretaría.', 'info');
+  form.querySelectorAll('input,button').forEach(el => el.disabled = true);
+}
+
+if (A) {
+  const { auth, F } = A;
+  F.onAuthStateChanged(auth, u => {
+    if (u && u.emailVerified) location.replace('panel.html');
+  });
+
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    caja.hidden = true;
+    btn.disabled = true;
+    btn.textContent = 'Entrando…';
+    try {
+      const cred = await F.signInWithEmailAndPassword(
+        auth, document.getElementById('correo').value.trim(),
+        document.getElementById('clave').value);
+      if (!cred.user.emailVerified) {
+        await F.sendEmailVerification(cred.user);
+        await F.signOut(auth);
+        aviso(caja, 'Antes de entrar tienes que confirmar el correo. Te hemos enviado el enlace otra vez.', 'info');
+      } else {
+        location.replace('panel.html');
+        return;
+      }
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  });
+
+  document.getElementById('olvido').addEventListener('click', async () => {
+    const c = document.getElementById('correo').value.trim();
+    if (!c) { aviso(caja, 'Escribe primero tu correo y vuelve a pulsar.', 'info'); return; }
+    try {
+      await F.sendPasswordResetEmail(auth, c);
+      aviso(caja, 'Si ese correo tiene cuenta, le llega un enlace para cambiar la contraseña.', 'bien');
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal');
+    }
+  });
+}
+</script>
+'''
+
+PANEL_CUERPO = '''
+<div class="cu cu-ancho">
+  <h2>Ficha de tu estado</h2>
+  <p class="cu-sub">Lo que guardes aquí entra en el portal en la actualización del
+  viernes. Puedes dejar campos en blanco y volver otro día.</p>
+
+  <div id="quien" class="cu-quien" hidden>
+    <div><span>Representas a</span><br><b id="nombre">—</b></div>
+    <div class="cu-fila" style="margin:0">
+      <button class="cu-bot cu-bot2" id="clave" type="button">Cambiar contraseña</button>
+      <button class="cu-bot cu-bot2" id="salir" type="button">Salir</button>
+    </div>
+  </div>
+
+  <div id="aviso" class="cu-aviso" hidden></div>
+
+  <form id="ficha" class="cu-caja" hidden>
+    <div class="cu-rej" id="campos"></div>
+    <div class="cu-grupo">
+      <h3>Solo para la Secretaría</h3>
+      <p class="cu-nota">Esto no se publica en el portal.</p>
+      <div id="reservados"></div>
+    </div>
+    <div class="cu-fila">
+      <button class="cu-bot" id="guardar" type="submit">Guardar la ficha</button>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano, estadoDe, leeFicha, guardaFicha,
+         CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
+
+const caja = document.getElementById('aviso');
+let A = null;
+
+try {
+  A = await arranca();
+} catch (e) {
+  aviso(caja, 'Las cuentas todavía no están configuradas.', 'info');
+}
+
+if (A) {
+  const { auth, F } = A;
+
+  F.onAuthStateChanged(auth, async u => {
+    if (!u || !u.emailVerified) { location.replace('entrada.html'); return; }
+
+    let estado;
+    try {
+      estado = await estadoDe(u.uid);
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal'); return;
+    }
+    if (!estado) {
+      aviso(caja, 'Tu cuenta existe pero no está asociada a ningún estado. Avisa a la Secretaría.', 'mal');
+      return;
+    }
+
+    document.getElementById('nombre').textContent = estado;
+    document.getElementById('quien').hidden = false;
+
+    let datos = {};
+    try { datos = await leeFicha(estado); }
+    catch (e) { aviso(caja, enCastellano(e), 'mal'); return; }
+
+    const rej = document.getElementById('campos');
+    const res = document.getElementById('reservados');
+    for (const [id, etiqueta, tipo] of CAMPOS) {
+      const ancho = (tipo === 'area') ? ' cu-ancho2' : '';
+      const control = (tipo === 'area')
+        ? '<textarea id="f-' + id + '"></textarea>'
+        : '<input id="f-' + id + '" type="' + (tipo === 'cifra' ? 'text' : 'text') + '"'
+          + (tipo === 'cifra' ? ' inputmode="numeric" pattern="[0-9]*"' : '') + '>';
+      const html = '<div class="cu-campo' + ancho + '"><label for="f-' + id + '">'
+                 + etiqueta + '</label>' + control + '</div>';
+      (RESERVADOS.has(id) ? res : rej).insertAdjacentHTML('beforeend', html);
+      }
+    for (const [id] of CAMPOS) {
+      const el = document.getElementById('f-' + id);
+      if (el && datos[id]) el.value = datos[id];
+    }
+    document.getElementById('ficha').hidden = false;
+
+    document.getElementById('ficha').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const b = document.getElementById('guardar');
+      b.disabled = true; b.textContent = 'Guardando…'; caja.hidden = true;
+      const envio = {};
+      for (const [id] of CAMPOS) {
+        const el = document.getElementById('f-' + id);
+        if (el) envio[id] = el.value;
+      }
+      try {
+        await guardaFicha(estado, envio);
+        aviso(caja, 'Guardado. Entra en el portal en la actualización del viernes.', 'bien');
+      } catch (e) {
+        aviso(caja, enCastellano(e), 'mal');
+      }
+      b.disabled = false; b.textContent = 'Guardar la ficha';
+    });
+
+    document.getElementById('salir').addEventListener('click', async () => {
+      await F.signOut(auth); location.replace('entrada.html');
+    });
+
+    document.getElementById('clave').addEventListener('click', async () => {
+      try {
+        await F.sendPasswordResetEmail(auth, u.email);
+        aviso(caja, 'Te hemos enviado un enlace a ' + u.email + ' para poner una contraseña nueva.', 'bien');
+      } catch (e) { aviso(caja, enCastellano(e), 'mal'); }
+    });
+  });
+}
+</script>
+'''
+
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
   'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, seis lenguas y un parlamento común desde 2025.', portada, True),
@@ -1123,6 +1330,12 @@ PAGINAS = [
  ('voz.html','La Voz de Iberia · Periódico de la OMI',
   'Periódico de la Organización de Micronaciones Ibéricas. Se publica los viernes.',
   VOZ_CUERPO, False),
+ ('entrada.html','Acceso de delegaciones · Organización de Micronaciones Ibéricas',
+  'Acceso para las delegaciones de los estados miembros de la OMI.',
+  ENTRADA_CUERPO, False),
+ ('panel.html','Ficha de tu estado · Organización de Micronaciones Ibéricas',
+  'Panel de la delegación para completar la ficha de su estado.',
+  PANEL_CUERPO, False),
  ('ficha.html','Completar la ficha de un estado · Organización de Micronaciones Ibéricas',
   'Formulario para que las delegaciones de los estados miembros completen o corrijan los datos de su ficha en el portal de la OMI.', ficha_form, False),
 ]

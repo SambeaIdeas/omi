@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// ----------------------------------------------------------------------
+//  OMI-Cuentas · reglas de seguridad
+//
+//  ESTO es la seguridad del sistema, no el JavaScript de la página.
+//  Las reglas las aplica el servidor de Firebase: aunque alguien reescriba
+//  entera la página en su navegador, no puede saltárselas.
+//
+//  Para subirlas:  firebase deploy --only firestore:rules
+// ----------------------------------------------------------------------
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ¿Ha entrado y ha confirmado su correo?
+    function dentro() {
+      return request.auth != null
+          && request.auth.token.email_verified == true;
+    }
+
+    function fichaUsuario() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+
+    function registrado() {
+      return dentro() && exists(fichaUsuario());
+    }
+
+    // Qué estado representa quien ha entrado.
+    function miEstado() {
+      return get(fichaUsuario()).data.estado;
+    }
+
+    // ------------------------------------------------------------------
+    //  usuarios/{uid}  —  quién representa a quién
+    //
+    //  Nadie lo escribe desde la web. Ni una delegación, ni la Secretaría,
+    //  ni un administrador. Solo se toca desde la consola de Firebase o con
+    //  el Admin SDK, que no pasan por estas reglas.
+    //
+    //  Es el cerrojo del sistema: si esto se pudiera escribir desde el
+    //  navegador, cualquiera se asignaría el estado que quisiera.
+    // ------------------------------------------------------------------
+    match /usuarios/{uid} {
+      allow read:  if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    //  fichas/{estado}  —  los datos que manda cada delegación
+    // ------------------------------------------------------------------
+    match /fichas/{estado} {
+
+      // Solo los campos que existen en la ficha del portal.
+      function camposPermitidos() {
+        return request.resource.data.keys().hasOnly([
+          'oficial','capital','region','lenguas','diputados','diputado',
+          'jefe','gobierno','lema','fundacion','moneda','habitantes',
+          'norma','territorios','patrona','deporte','web',
+          'contacto','notas','actualizado'
+        ]);
+      }
+
+      // Un campo de texto, dentro de su límite (o ausente).
+      function texto(campo, tope) {
+        return !(campo in request.resource.data)
+            || (request.resource.data[campo] is string
+                && request.resource.data[campo].size() <= tope);
+      }
+
+      // Un campo numérico escrito como texto, de pocos dígitos.
+      function cifra(campo, tope) {
+        return !(campo in request.resource.data)
+            || (request.resource.data[campo] is string
+                && request.resource.data[campo].size() <= tope
+                && request.resource.data[campo].matches('^[0-9]*$'));
+      }
+
+      // Nada desmedido: ni textos kilométricos ni cifras imposibles.
+      function tamanosValidos() {
+        return texto('oficial', 90)   && texto('capital', 90)
+            && texto('region', 300)   && texto('lenguas', 120)
+            && texto('diputado', 120) && texto('jefe', 90)
+            && texto('gobierno', 60)  && texto('lema', 120)
+            && texto('fundacion', 60) && texto('moneda', 40)
+            && texto('norma', 60)     && texto('territorios', 300)
+            && texto('patrona', 60)   && texto('deporte', 60)
+            && texto('web', 120)      && texto('contacto', 120)
+            && texto('notas', 1000)
+            && cifra('diputados', 2)  && cifra('habitantes', 7);
+      }
+
+      // La fecha la pone el servidor, no el navegador.
+      function selloValido() {
+        return !('actualizado' in request.resource.data)
+            || request.resource.data.actualizado == request.time;
+      }
+
+      // Cada delegación ve y escribe la suya, y solo la suya.
+      allow read: if registrado() && miEstado() == estado;
+
+      allow create, update: if registrado()
+                            && miEstado() == estado
+                            && camposPermitidos()
+                            && tamanosValidos()
+                            && selloValido();
+
+      // Un borrado dejaría la ficha en blanco sin rastro.
+      allow delete: if false;
+    }
+
+    // Todo lo que no esté nombrado arriba, cerrado.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,72 @@
+name: Actualización de los viernes
+
+# Recoge lo que las delegaciones hayan guardado en su panel durante la semana.
+# NO publica: abre una pull request para que la Secretaría la mire, igual que
+# el circuito de fichas por issue necesita la etiqueta «aprobado».
+on:
+  schedule:
+    - cron: '0 8 * * 5'      # viernes, 08:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  recoger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar el cliente de Firestore
+        run: pip install --quiet google-cloud-firestore
+
+      - name: Escribir la credencial en un archivo temporal
+        env:
+          CLAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CLAVE" ]; then
+            echo "No hay secreto FIREBASE_SERVICE_ACCOUNT; no hay nada que recoger."
+            echo "sin_clave=si" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s' "$CLAVE" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Recoger las fichas
+        if: env.sin_clave != 'si'
+        run: python3 _sincronizar.py --aplicar | tee "$RUNNER_TEMP/resumen.txt"
+
+      - name: Reconstruir y comprobar
+        if: env.sin_clave != 'si'
+        run: |
+          python3 _construir.py
+          python3 _comprobar.py
+
+      - name: Abrir la pull request
+        if: env.sin_clave != 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Ningún cambio esta semana."
+            exit 0
+          fi
+          RAMA="viernes/$(date +%Y-%m-%d)"
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$RAMA"
+          git add -A
+          git commit -m "Fichas recibidas la semana del $(date +%d-%m-%Y)"
+          git push -u origin "$RAMA"
+          gh pr create --title "Fichas recibidas la semana del $(date +%d-%m-%Y)" \
+            --body "$(printf 'Recogido del panel de las delegaciones.\n\n```\n%s\n```\n\nAl fusionar, el sitio se vuelve a publicar.' "$(cat "$RUNNER_TEMP/resumen.txt")")" \
+            --base main --head "$RAMA"
+
+      - name: Borrar la credencial
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
