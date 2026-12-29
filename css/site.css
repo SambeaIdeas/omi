@@ -459,11 +459,11 @@ nav.bar a{white-space:nowrap}
 .cu-campo{margin:0 0 16px}
 .cu-campo label{display:block;font:600 11px/1 var(--sans);letter-spacing:.1em;
   text-transform:uppercase;color:var(--body);margin:0 0 6px}
-.cu-campo input,.cu-campo textarea{width:100%;box-sizing:border-box;
+.cu-campo input,.cu-campo textarea,.cu-campo select{width:100%;box-sizing:border-box;
   font:400 15px/1.45 var(--sans);color:var(--ink);background:var(--ivory);
   border:1px solid var(--line);border-radius:4px;padding:10px 12px}
 .cu-campo textarea{min-height:68px;resize:vertical}
-.cu-campo input:focus,.cu-campo textarea:focus{outline:2px solid var(--gold-soft);
+.cu-campo input:focus,.cu-campo textarea:focus,.cu-campo select:focus{outline:2px solid var(--gold-soft);
   outline-offset:1px;border-color:var(--gold)}
 .cu-campo small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--body);margin:5px 0 0}
 .cu-bot{font:600 12px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;

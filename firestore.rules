@@ -42,9 +42,41 @@ service cloud.firestore {
     //  Es el cerrojo del sistema: si esto se pudiera escribir desde el
     //  navegador, cualquiera se asignaría el estado que quisiera.
     // ------------------------------------------------------------------
+    //  La Secretaría registra en `invitaciones` qué correo corresponde a cada
+    //  estado. Elegir un estado en el formulario de registro es una SOLICITUD;
+    //  esto es lo que la convierte en permiso, y solo si los correos coinciden.
+    function invitado(estado) {
+      return exists(/databases/$(database)/documents/invitaciones/$(estado))
+          && get(/databases/$(database)/documents/invitaciones/$(estado)).data.correo
+             == request.auth.token.email;
+    }
+
     match /usuarios/{uid} {
-      allow read:  if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // Uno puede vincularse a sí mismo, y solo si la Secretaría lo invitó.
+      allow create: if dentro()
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['estado','correo','alta'])
+                    && request.resource.data.estado is string
+                    && request.resource.data.estado.size() <= 40
+                    && request.resource.data.correo == request.auth.token.email
+                    && invitado(request.resource.data.estado);
+
+      // Una vez vinculada, la cuenta no cambia de estado desde la web.
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    //  invitaciones/{estado}  —  qué correo puede reclamar cada estado
+    //
+    //  Ni se leen ni se escriben desde la web: nadie puede listar los
+    //  correos de las delegaciones, y solo la Secretaría los pone, desde
+    //  la consola. Las reglas sí las consultan con get(), que no pasa por
+    //  estos permisos.
+    // ------------------------------------------------------------------
+    match /invitaciones/{estado} {
+      allow read, write: if false;
     }
 
     // ------------------------------------------------------------------

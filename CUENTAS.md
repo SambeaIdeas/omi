@@ -80,41 +80,46 @@ del JSON.
 Mientras no exista ese secreto, el flujo de los viernes se salta la recogida sin
 dar error.
 
-## 7. Dar de alta cada delegación
+## 7. Autorizar a cada delegación
 
-Dos cosas por estado.
+Las delegaciones **se dan de alta solas** en `registro.html`: eligen su estado,
+ponen su correo y su contraseña, y reciben un correo de confirmación.
 
-**a) La cuenta.** En **Authentication › Users › Añadir usuario**, con el correo
-de la delegación.
+Lo único que haces tú es decir **qué correo puede reclamar cada estado**. Sin eso,
+quien se registre crea una cuenta que no da acceso a ninguna ficha.
 
-No pongas tú la contraseña definitiva. Pulsa después **⋮ › Restablecer
-contraseña** y Firebase le manda un enlace para que la ponga quien va a usarla.
-Así no pasa por Discord ni la ves tú nunca.
+En **Firestore › Iniciar colección**:
 
-**b) Qué estado representa.** En **Firestore › Iniciar colección**:
+- colección `invitaciones`
+- un documento por estado, con **el nombre corto exacto** como ID del documento:
+  `Antiska`, `La Cuadricueva`, `Unión Carpetana`… tildes incluidas
+- un único campo `correo`, de tipo `string`, con el correo de esa delegación
 
-- colección `usuarios`
-- ID del documento: el **UID** del usuario, que sale en Authentication
-- un campo `estado`, de tipo `string`, con **el nombre corto exacto** del estado
-  tal como aparece en el portal: `Antiska`, `La Cuadricueva`, `Unión Carpetana`…
+Ejemplo: documento `Antiska`, campo `correo` = `delegacion@antiska.example`.
 
-El nombre tiene que coincidir carácter por carácter, tildes incluidas. Si no
-coincide, esa delegación entrará pero verá «tu cuenta no está asociada a ningún
-estado».
+Cuando esa delegación se registre con ese correo y elija Antiska, la cuenta queda
+vinculada sola. Si usa otro correo, la cuenta se crea pero sin acceso, y la
+página se lo dice.
 
-**Esta colección no se puede escribir desde ninguna página web**, ni siquiera
-siendo administrador. Solo desde la consola. Es el cerrojo del sistema: si se
-pudiera tocar desde el navegador, cualquiera se asignaría el estado que quisiera.
+**Por qué así.** Elegir el estado en un desplegable no puede dar permiso: si
+bastara con eso, cualquiera entraría como Antiska y la confirmación por correo
+solo probaría que controla *su* correo. La lista de `invitaciones` es lo que
+convierte la solicitud en permiso, y **no se puede leer ni escribir desde
+ninguna página web**: ni listar los correos de las delegaciones, ni añadirse uno.
+Solo desde la consola.
 
----
+Una vez vinculada, **la cuenta no puede cambiar de estado desde la web**. Si una
+delegación cambia de manos, lo arreglas tú en la consola.
 
 ## Cómo queda funcionando
 
-1. La delegación entra en **Acceso de delegados** y guarda su ficha.
-2. Lo guardado va a Firestore, no al portal: el portal no cambia todavía.
-3. El viernes a las 8:00 UTC, el flujo recoge todo lo de la semana y **abre una
+1. La delegación se da de alta en **registro.html**, confirma su correo y
+   entra. Queda vinculada sola si su correo estaba autorizado.
+2. Guarda su ficha desde el panel.
+3. Lo guardado va a Firestore, no al portal: el portal no cambia todavía.
+4. El viernes a las 8:00 UTC, el flujo recoge todo lo de la semana y **abre una
    pull request** con el resumen de cambios.
-4. La Secretaría la mira y la fusiona. Al fusionarla, el sitio se vuelve a
+5. La Secretaría la mira y la fusiona. Al fusionarla, el sitio se vuelve a
    publicar.
 
 Nada entra en el portal sin que alguien lo apruebe, igual que con las fichas por

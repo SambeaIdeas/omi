@@ -1127,6 +1127,7 @@ ENTRADA_CUERPO = '''
       <div class="cu-fila">
         <button class="cu-bot" id="btn" type="submit">Entrar</button>
         <button class="cu-enlace" id="olvido" type="button">He olvidado la contraseña</button>
+        <a class="cu-enlace" href="registro.html">Dar de alta mi delegación</a>
       </div>
     </form>
   </div>
@@ -1190,6 +1191,122 @@ if (A) {
     } catch (e) {
       aviso(caja, enCastellano(e), 'mal');
     }
+  });
+}
+</script>
+'''
+
+REGISTRO_CUERPO = '''
+<div class="cu">
+  <h2>Dar de alta tu delegación</h2>
+  <p class="cu-sub">Crea la cuenta de tu estado. Te llegará un correo de
+  confirmación: hasta que lo abras, la cuenta no funciona.</p>
+
+  <div class="cu-caja">
+    <div id="aviso" class="cu-aviso" hidden></div>
+
+    <form id="alta">
+      <div class="cu-campo">
+        <label for="estado">Tu micronación</label>
+        <select id="estado" required>
+          <option value="">Elige tu estado…</option>
+''' + '\n'.join('          <option value="' + e(m[0]) + '">' + e(m[0]) + '</option>'
+                for m in MIEMBROS) + '''
+        </select>
+        <small>Solo los estados miembros. Si el tuyo es candidato u observador,
+        escribe a la Secretaría.</small>
+      </div>
+      <div class="cu-campo">
+        <label for="correo">Correo de la delegación</label>
+        <input id="correo" type="email" autocomplete="username" required>
+        <small>Tiene que ser el que la Secretaría tenga registrado para tu estado.</small>
+      </div>
+      <div class="cu-campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" autocomplete="new-password" required minlength="8">
+        <small>Mínimo ocho caracteres. La eliges tú; nadie más la ve.</small>
+      </div>
+      <div class="cu-campo">
+        <label for="clave2">Repite la contraseña</label>
+        <input id="clave2" type="password" autocomplete="new-password" required>
+      </div>
+      <div class="cu-fila">
+        <button class="cu-bot" id="btn" type="submit">Crear la cuenta</button>
+        <a class="cu-enlace" href="entrada.html">Ya tengo cuenta</a>
+      </div>
+    </form>
+  </div>
+
+  <p class="cu-nota" style="margin-top:22px">Elegir un estado aquí es una
+  <strong>solicitud</strong>, no un permiso. La cuenta solo queda vinculada si el
+  correo coincide con el que la Secretaría registró para ese estado. Si no coincide,
+  la cuenta se crea pero no da acceso a ninguna ficha.</p>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano } from './js/omi-cuentas.js';
+
+const caja = document.getElementById('aviso');
+const form = document.getElementById('alta');
+const btn  = document.getElementById('btn');
+let A = null;
+
+try {
+  A = await arranca();
+} catch (e) {
+  aviso(caja, 'Las cuentas todavía no están configuradas. Avisa a la Secretaría.', 'info');
+  form.querySelectorAll('input,select,button').forEach(el => el.disabled = true);
+}
+
+if (A) {
+  const { auth, db, F } = A;
+
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    caja.hidden = true;
+
+    const estado = document.getElementById('estado').value;
+    const correo = document.getElementById('correo').value.trim();
+    const clave  = document.getElementById('clave').value;
+    const clave2 = document.getElementById('clave2').value;
+
+    if (clave !== clave2) { aviso(caja, 'Las dos contraseñas no coinciden.', 'mal'); return; }
+    if (clave.length < 8) { aviso(caja, 'La contraseña necesita al menos ocho caracteres.', 'mal'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Creando…';
+    try {
+      const cred = await F.createUserWithEmailAndPassword(auth, correo, clave);
+      await F.sendEmailVerification(cred.user);
+
+      // La vinculación con el estado solo cuaja si la Secretaría registró
+      // este correo para él. Lo decide el servidor, no esta página.
+      let vinculada = false;
+      try {
+        await F.setDoc(F.doc(db, 'usuarios', cred.user.uid),
+                       { estado: estado, correo: correo, alta: F.serverTimestamp() });
+        vinculada = true;
+      } catch (e) { /* sin invitación: queda pendiente de la Secretaría */ }
+
+      await F.signOut(auth);
+      form.reset();
+
+      if (vinculada) {
+        aviso(caja, 'Cuenta creada para ' + estado + '. Te hemos mandado un correo de '
+          + 'confirmación a ' + correo + ': ábrelo y ya puedes entrar.', 'bien');
+      } else {
+        aviso(caja, 'Cuenta creada y correo de confirmación enviado, pero ' + correo
+          + ' no es el que la Secretaría tiene registrado para ' + estado + '. '
+          + 'La cuenta queda sin acceso hasta que la Secretaría lo revise.', 'info');
+      }
+    } catch (e) {
+      const c = (e && e.code) || '';
+      aviso(caja, c.includes('email-already-in-use')
+        ? 'Ese correo ya tiene cuenta. Entra desde «Ya tengo cuenta».'
+        : enCastellano(e), 'mal');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Crear la cuenta';
   });
 }
 </script>
@@ -1333,6 +1450,9 @@ PAGINAS = [
  ('entrada.html','Acceso de delegaciones · Organización de Micronaciones Ibéricas',
   'Acceso para las delegaciones de los estados miembros de la OMI.',
   ENTRADA_CUERPO, False),
+ ('registro.html','Dar de alta tu delegación · Organización de Micronaciones Ibéricas',
+  'Alta de la cuenta de un estado miembro de la OMI.',
+  REGISTRO_CUERPO, False),
  ('panel.html','Ficha de tu estado · Organización de Micronaciones Ibéricas',
   'Panel de la delegación para completar la ficha de su estado.',
   PANEL_CUERPO, False),
