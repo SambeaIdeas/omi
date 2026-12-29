@@ -243,7 +243,7 @@ portada = f'''<div class="lede">
     <div>
       <span class="sc" style="color:var(--gold-soft)">Declaración de la OMI</span>
       <h2 style="margin-top:12px">Diecisiete estados,<br>un <em>parlamento común</em></h2>
-      <p class="first">La Organización de Micronaciones Ibéricas es la organización que reúne, total y exclusivamente, a las micronaciones ibéricas no simulacionistas de la península y sus islas adyacentes. Sus cinco lenguas oficiales conviven en pie de igualdad y cada estado acredita delegados ante el Parlamento según su censo.</p>
+      <p class="first">La Organización de Micronaciones Ibéricas es la organización que reúne, total y exclusivamente, a las micronaciones ibéricas no simulacionistas de la península y sus islas adyacentes. Sus seis lenguas oficiales conviven en pie de igualdad y cada estado acredita delegados ante el Parlamento según su censo.</p>
       <p>Sucede a la Unión Ibérica (2007–2025) y fue refundada el 2 de julio de 2025.</p>
       <div class="actions">
         <a class="btn" href="estados.html">Ver los estados miembros</a>
@@ -367,11 +367,12 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
       <p>El número de estrellas cambia con la OMI. Al ingresar o salir un estado, el emblema se actualiza.</p>
 
       <h3 id="lenguas">Régimen lingüístico</h3>
-      <p>La OMI reconoce <strong>cinco lenguas oficiales en pie de igualdad</strong>: español, portugués, catalán, gallego y euskera. Ningún idioma tiene precedencia sobre otro en el Parlamento ni en los documentos de la OMI.</p>
+      <p>La OMI reconoce <strong>seis lenguas oficiales en pie de igualdad</strong>: español, portugués, catalán, valenciano, gallego y euskera. Ningún idioma tiene precedencia sobre otro en el Parlamento ni en los documentos de la OMI.</p>
       <ul>
         <li><strong>Español</strong> — lengua de trabajo mayoritaria del Parlamento</li>
         <li><strong>Português</strong> — oficial en Valoria</li>
-        <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska y La Vall</li>
+        <li><strong>Català</strong> — oficial en Punto Aural y Pilatia</li>
+        <li><strong>Valencià</strong> — oficial en La Vall y cooficial en Antiska</li>
         <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
         <li><strong>Euskara</strong> — oficial en Gaztaño y La Cuadricueva</li>
       </ul>
@@ -410,7 +411,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <dt>Población</dt><dd>357 hab. (censo 2026)</dd>
         <dt>IDH</dt><dd>0,918 — muy alto</dd>
         <dt>Huso horario</dt><dd>UTC+1</dd>
-        <dt>Lenguas oficiales</dt><dd>5</dd>
+        <dt>Lenguas oficiales</dt><dd>6</dd>
       </dl>
     </aside>
   </div>
@@ -1106,7 +1107,7 @@ VOZ_CUERPO = '''
 
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
-  'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, cinco lenguas y un parlamento común desde 2025.', portada, True),
+  'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, seis lenguas y un parlamento común desde 2025.', portada, True),
  ('la-omi.html','La OMI · Organización de Micronaciones Ibéricas',
   'Qué es la Organización de Micronaciones Ibéricas: objeto, origen, símbolos y régimen lingüístico.', la_omi, False),
  ('estados.html','Estados miembros · Organización de Micronaciones Ibéricas',
