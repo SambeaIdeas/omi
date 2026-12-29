@@ -142,3 +142,28 @@ se acercan ni de lejos.
 Las dos páginas ya están publicadas y, sin configurar, avisan de que las cuentas
 no están listas y no dejan escribir nada. No se rompe nada por publicarlas antes
 de tiempo. El formulario abierto de `ficha.html` sigue funcionando igual.
+
+## La sala de reuniones
+
+La sala de `reuniones.html` **no** tiene su nombre en el portal. Está en Firestore,
+en `config/reunion`, con dos campos de texto:
+
+| campo | ejemplo | para qué |
+|---|---|---|
+| `sala` | `omi-parlamento-2b26bf…` | el nombre de la sala en el servidor de Jitsi |
+| `dominio` | `meet.jit.si` | qué servidor se usa |
+
+Solo lo leen las delegaciones registradas y con el correo confirmado; escribirlo,
+únicamente desde la consola.
+
+**Por qué no está en la página.** Las salas de Jitsi son públicas: quien sabe el
+nombre, entra. Si estuviera en el HTML, cualquiera podría sentarse en una sesión del
+Parlamento. Ponerle contraseña a la sala no arregla nada, porque habría que publicarla
+en el mismo sitio.
+
+**Para cambiar de sala** (por ejemplo tras una sesión delicada), edita `sala` y pon
+otro nombre largo y aleatorio. No hace falta volver a publicar el portal.
+
+**Para cambiar de servidor**, edita `dominio`. Sirve cualquier instancia de Jitsi.
+Conviene saberlo: jitsi.org dice de su instancia pública que «no está pensada para
+aplicaciones en producción», y ya la hemos visto caerse.
