@@ -48,11 +48,15 @@ facilitado la propia delegación.
 
 ## Dónde está publicado
 
-| dirección | cómo se actualiza |
-|---|---|
-| https://omi-iberia.netlify.app | despliegue manual, por ahora |
-| https://sambeaideas.github.io/omi/ | sola, en cada push a `main` |
+**https://omi-iberia.netlify.app** — la única dirección oficial.
 
-Las dos sirven el mismo `dist/`, que arma `_reunir.sh`. Mientras Netlify no esté
-conectado al repositorio, **puede quedarse atrás**: lo que se publique en GitHub
-Pages no aparece allí hasta que se despliegue a mano.
+GitHub Pages se retiró el 29 de diciembre de 2026: dos direcciones vivas con
+contenido distinto es peor que una sola.
+
+Lo que se publica lo arma `_reunir.sh` en `dist/`, y Netlify lo construye según
+`netlify.toml`. El flujo `comprobar.yml` no publica: solo construye y pasa
+`_comprobar.py` en cada push, para que un enlace roto salte al subirlo.
+
+> **Pendiente:** Netlify todavía no está conectado al repositorio, así que **no se
+> publica solo**. Hasta conectarlo, cada cambio hay que desplegarlo a mano. Se hace
+> en app.netlify.com → proyecto `omi-iberia` → *Build & deploy* → *Link repository*.
