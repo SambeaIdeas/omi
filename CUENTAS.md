@@ -167,3 +167,47 @@ otro nombre largo y aleatorio. No hace falta volver a publicar el portal.
 **Para cambiar de servidor**, edita `dominio`. Sirve cualquier instancia de Jitsi.
 Conviene saberlo: jitsi.org dice de su instancia pública que «no está pensada para
 aplicaciones en producción», y ya la hemos visto caerse.
+
+## La cuenta de redacción
+
+Quien publica La Voz de Iberia necesita una cuenta con permiso de redacción. No es
+una delegación: no representa a ningún estado y no tiene ficha que rellenar.
+
+**La contraseña la pones tú y no la ve nadie más, yo incluido.** Por eso la cuenta se
+crea en la consola y no por el portal.
+
+### 1. Crear la cuenta
+**Authentication › Users › Add user.** Correo y contraseña. Elige una contraseña larga
+que no uses en ningún otro sitio: esta cuenta puede cambiar lo que lee todo el mundo en
+el portal, así que es la más valiosa del sistema. Si alguna vez la escribes en un chat,
+en un correo o en un documento, ha dejado de servir: cámbiala.
+
+Copia el **UID** que aparece en la lista.
+
+### 2. Confirmar el correo
+Las reglas exigen el correo confirmado. Entra una vez en `entrada.html` con esa cuenta:
+te mandará el enlace de confirmación.
+
+### 3. Darle el permiso
+En **Firestore**, colección `usuarios`, documento con **ese UID**:
+
+| campo | tipo | valor |
+|---|---|---|
+| `correo` | string | el correo de la cuenta |
+| `redaccion` | boolean | `true` |
+| `firmado` | string | cómo aparece en la redacción, p. ej. `Secretaría de la OMI` |
+
+Sin `estado`: no representa a ninguna micronación, así que no puede tocar la ficha de
+ninguna.
+
+**Esto solo se pone desde la consola.** El alta por la web admite únicamente `estado`,
+`correo` y `alta`, así que **nadie puede nombrarse redactor a sí mismo**, y una cuenta
+ya vinculada no puede modificarse desde el navegador.
+
+### 4. Publicar
+La página es **`redaccion.html`**. No está enlazada desde el portal a propósito: no
+hace falta anunciar dónde se publica. Se escribe el número y sale **al guardarlo**, sin
+esperar al viernes.
+
+Si hay un número publicado, el formulario lo carga para corregirlo en vez de empezar de
+cero.
