@@ -1280,18 +1280,22 @@ if (A) {
 
 PANEL_CUERPO = '''
 <div class="cu cu-ancho">
-  <h2>Ficha de tu estado</h2>
-  <p class="cu-sub">Lo que guardes aquí entra en el portal en la actualización del
-  viernes. Puedes dejar campos en blanco y volver otro día.</p>
+  <h2>Tu cuenta</h2>
+  <p class="cu-sub">Desde aquí tu estado hace sus cosas en la OMI: mantener su ficha
+  y convocar sus reuniones.</p>
 
   <div id="quien" class="cu-quien" hidden>
     <div><span>Representas a</span><br><b id="nombre">—</b></div>
     <div class="cu-fila" style="margin:0">
-      <button class="cu-bot cu-bot2" id="clave" type="button">Cambiar contraseña</button>
       <button class="cu-bot cu-bot2" id="salir" type="button">Salir</button>
     </div>
   </div>
 
+  <div class="cu-pest">
+    <button class="cu-pes" id="t-ficha" type="button">Ficha del estado</button>
+    <button class="cu-pes" id="t-reuniones" type="button">Reuniones</button>
+    <button class="cu-pes" id="t-clave" type="button">Contraseña</button>
+  </div>
   <div id="aviso" class="cu-aviso" hidden></div>
 
   <form id="formclave" class="cu-caja" hidden>
@@ -1317,6 +1321,41 @@ PANEL_CUERPO = '''
     </div>
   </form>
 
+<div id="reuniones" class="cu-caja" hidden>
+  <h3>Reuniones convocadas</h3>
+  <p class="cu-nota">Las ve cualquier delegación con cuenta. El nombre de la sala
+  no se publica en ninguna página: vive solo en la convocatoria, porque quien lo
+  tenga puede entrar en la llamada.</p>
+  <div id="listareuniones"><p class="cu-nota">Cargando…</p></div>
+
+  <div class="cu-grupo">
+    <h3>Convocar una</h3>
+    <form id="formreunion">
+      <div class="cu-rej">
+        <div class="cu-campo cu-ancho2">
+          <label for="rtitulo">Asunto</label>
+          <input id="rtitulo" type="text" maxlength="120" required>
+        </div>
+        <div class="cu-campo">
+          <label for="rfecha">Día</label>
+          <input id="rfecha" type="date" required>
+        </div>
+        <div class="cu-campo">
+          <label for="rhora">Hora</label>
+          <input id="rhora" type="time" required>
+        </div>
+        <div class="cu-campo cu-ancho2">
+          <label for="rnota">Nota (opcional)</label>
+          <textarea id="rnota" maxlength="500"></textarea>
+        </div>
+      </div>
+      <div class="cu-fila">
+        <button class="cu-bot" id="convocar" type="submit">Convocar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
   <form id="ficha" class="cu-caja" hidden>
     <div class="cu-rej" id="campos"></div>
     <div class="cu-grupo">
@@ -1332,7 +1371,8 @@ PANEL_CUERPO = '''
 
 <script type="module">
 import { arranca, aviso, enCastellano, estadoDe, vincula, estadoPedido,
-         leeFicha, guardaFicha, cambiaClave, CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
+         leeFicha, guardaFicha, cambiaClave, convoca, leeReuniones, retiraReunion,
+         CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
 
 const caja = document.getElementById('aviso');
 let A = null;
@@ -1392,7 +1432,122 @@ if (A) {
       const el = document.getElementById('f-' + id);
       if (el && datos[id]) el.value = datos[id];
     }
-    document.getElementById('ficha').hidden = false;
+    // Tres caras de la misma cuenta; se enseña una cada vez.
+    const PANELES = { ficha: 'ficha', reuniones: 'reuniones', clave: 'formclave' };
+
+    function muestra(cual) {
+      for (const k of Object.keys(PANELES)) {
+        document.getElementById(PANELES[k]).hidden = (k !== cual);
+        document.getElementById('t-' + k).classList.toggle('activa', k === cual);
+      }
+      if (cual === 'reuniones') pintaReuniones();
+    }
+
+    async function pintaReuniones() {
+      const cont = document.getElementById('listareuniones');
+      let lista;
+      try {
+        lista = await leeReuniones();
+      } catch (e) {
+        cont.textContent = '';
+        aviso(caja, enCastellano(e), 'mal');
+        return;
+      }
+
+      cont.textContent = '';
+      if (!lista.length) {
+        const vacio = document.createElement('p');
+        vacio.className = 'cu-nota';
+        vacio.textContent = 'No hay ninguna convocada.';
+        cont.appendChild(vacio);
+        return;
+      }
+
+      for (const r of lista) {
+        const d = document.createElement('div');
+        d.className = 'cu-conv';
+
+        const h = document.createElement('b');
+        h.textContent = r.titulo;
+        d.appendChild(h);
+
+        const cuando = document.createElement('div');
+        cuando.className = 'cu-nota';
+        cuando.textContent = (r.cuando
+            ? r.cuando.toLocaleString('es-ES', { weekday:'long', day:'numeric',
+                month:'long', hour:'2-digit', minute:'2-digit' })
+            : 'sin fecha') + ' · convoca ' + r.convoca;
+        d.appendChild(cuando);
+
+        if (r.nota) {
+          const n = document.createElement('p');
+          n.className = 'cu-nota';
+          n.textContent = r.nota;
+          d.appendChild(n);
+        }
+
+        const fila = document.createElement('div');
+        fila.className = 'cu-fila';
+
+        const ir = document.createElement('a');
+        ir.className = 'cu-bot';
+        // En el fragmento y no en la consulta: así el nombre de la sala no
+        // viaja en la cabecera Referer hacia el servidor de la llamada.
+        ir.href = 'reuniones.html#sala=' + encodeURIComponent(r.sala);
+        ir.textContent = 'Entrar en la llamada';
+        fila.appendChild(ir);
+
+        if (r.convoca === estado) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cu-enlace';
+          b.textContent = 'Retirar';
+          b.addEventListener('click', async () => {
+            if (!confirm('¿Retirar la convocatoria «' + r.titulo + '»?')) return;
+            try {
+              await retiraReunion(r.id);
+              aviso(caja, 'Convocatoria retirada.', 'bien');
+              await pintaReuniones();
+            } catch (err) { aviso(caja, enCastellano(err), 'mal'); }
+          });
+          fila.appendChild(b);
+        }
+
+        d.appendChild(fila);
+        cont.appendChild(d);
+      }
+    }
+
+    document.getElementById('formreunion').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const titulo = document.getElementById('rtitulo').value.trim();
+      const dia    = document.getElementById('rfecha').value;
+      const hora   = document.getElementById('rhora').value;
+      if (!titulo || !dia || !hora) return;
+
+      const cuando = new Date(dia + 'T' + hora);
+      if (isNaN(cuando.getTime())) { aviso(caja, 'Esa fecha no se entiende.', 'mal'); return; }
+
+      const b = document.getElementById('convocar');
+      b.disabled = true;
+      b.textContent = 'Convocando…';
+      try {
+        await convoca(estado, titulo, cuando, document.getElementById('rnota').value);
+        document.getElementById('formreunion').reset();
+        aviso(caja, 'Convocatoria puesta. Ya la ven las demás delegaciones.', 'bien');
+        await pintaReuniones();
+      } catch (e) {
+        aviso(caja, enCastellano(e), 'mal');
+      }
+      b.disabled = false;
+      b.textContent = 'Convocar';
+    });
+
+    for (const k of Object.keys(PANELES)) {
+      document.getElementById('t-' + k).addEventListener('click', () => muestra(k));
+    }
+
+    muestra('ficha');
 
     document.getElementById('ficha').addEventListener('submit', async ev => {
       ev.preventDefault();
@@ -1418,18 +1573,7 @@ if (A) {
 
     // Cambiar la contraseña aquí mismo. Antes solo se mandaba un enlace por
     // correo; ahora el correo es la alternativa, no el único camino.
-    const form  = document.getElementById('formclave');
-    const ficha = document.getElementById('ficha');
-
-    document.getElementById('clave').addEventListener('click', () => {
-      form.hidden = !form.hidden;
-      if (!form.hidden) {
-        ficha.hidden = true;
-        document.getElementById('actual').focus();
-      } else {
-        ficha.hidden = false;
-      }
-    });
+    const form = document.getElementById('formclave');
 
     document.getElementById('porcorreo').addEventListener('click', async () => {
       try {
@@ -1454,8 +1598,7 @@ if (A) {
       try {
         await cambiaClave(auth, F, actual, nueva);
         form.reset();
-        form.hidden = true;
-        ficha.hidden = false;
+        muestra('ficha');
         aviso(caja, 'Contraseña cambiada. La próxima vez entra con la nueva.', 'bien');
       } catch (e) {
         aviso(caja, enCastellano(e), 'mal');
@@ -1566,8 +1709,19 @@ if (A) {
       return;
     }
 
-    sala    = cfg.sala;
     dominio = cfg.dominio || 'meet.jit.si';
+
+    //  Si se llega desde una convocatoria del panel, la sala viene en el
+    //  fragmento de la dirección. Va en el fragmento y no en la consulta
+    //  porque el fragmento no se manda al servidor ni viaja en el Referer.
+    //  Se acepta solo si tiene la forma de una sala nuestra: el fragmento
+    //  lo escribe cualquiera, así que no vale fiarse de él sin mirarlo.
+    const pedida = new URLSearchParams(location.hash.slice(1)).get('sala');
+    sala = (pedida && /^[a-z0-9-]{8,60}$/.test(pedida)) ? pedida : cfg.sala;
+
+    if (pedida && sala !== pedida) {
+      aviso(caja, 'Esa convocatoria no trae una sala válida; te llevamos a la del Parlamento.', 'info');
+    }
     document.getElementById('nombre').textContent = miEstado;
     abierto.hidden = false;
   });
@@ -1883,6 +2037,7 @@ SECRETARIA_CUERPO = '''
       <ul class="cu-lista">
         <li><a href="redaccion.html">Redacción de La Voz</a> — escribir el número siguiente.</li>
         <li><a href="reuniones.html">Sala de reuniones</a> — las sesiones del Parlamento.</li>
+        <li><a href="panel.html">Reuniones convocadas</a> — las que han puesto las delegaciones.</li>
         <li><a href="ficha.html">Ficha de un estado</a> — el formulario abierto, sin cuenta.</li>
         <li><a href="adhesion.html">Adhesión</a> — lo que ven los candidatos.</li>
       </ul>

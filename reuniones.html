@@ -230,8 +230,19 @@ if (A) {
       return;
     }
 
-    sala    = cfg.sala;
     dominio = cfg.dominio || 'meet.jit.si';
+
+    //  Si se llega desde una convocatoria del panel, la sala viene en el
+    //  fragmento de la dirección. Va en el fragmento y no en la consulta
+    //  porque el fragmento no se manda al servidor ni viaja en el Referer.
+    //  Se acepta solo si tiene la forma de una sala nuestra: el fragmento
+    //  lo escribe cualquiera, así que no vale fiarse de él sin mirarlo.
+    const pedida = new URLSearchParams(location.hash.slice(1)).get('sala');
+    sala = (pedida && /^[a-z0-9-]{8,60}$/.test(pedida)) ? pedida : cfg.sala;
+
+    if (pedida && sala !== pedida) {
+      aviso(caja, 'Esa convocatoria no trae una sala válida; te llevamos a la del Parlamento.', 'info');
+    }
     document.getElementById('nombre').textContent = miEstado;
     abierto.hidden = false;
   });

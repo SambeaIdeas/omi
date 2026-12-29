@@ -242,3 +242,60 @@ export async function altaInvitacion(estado, correo) {
 export async function bajaInvitacion(estado) {
   await F.deleteDoc(F.doc(db, 'invitaciones', estado));
 }
+
+
+// ----------------------------------------------------------------------
+//  Reuniones convocadas
+//
+//  La sala se inventa aquí y no se publica en ninguna página: vive en el
+//  documento de la convocatoria, que solo leen las delegaciones con cuenta.
+//  Quien tenga el nombre de la sala puede entrar en la llamada, así que el
+//  nombre ES la llave, y por eso lleva azar de sobra.
+// ----------------------------------------------------------------------
+function salaNueva() {
+  const az = crypto.getRandomValues(new Uint8Array(12));
+  return 'omi-' + [...az].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
+}
+
+export async function convoca(estado, titulo, cuando, nota) {
+  const d = {
+    titulo: titulo.trim(),
+    cuando: F.Timestamp.fromDate(cuando),
+    sala: salaNueva(),
+    convoca: estado,
+    creado: F.serverTimestamp(),
+  };
+  const n = (nota || '').trim();
+  if (n) d.nota = n;
+  const ref = await F.addDoc(F.collection(db, 'reuniones'), d);
+  return ref.id;
+}
+
+// Las que aún no han pasado, de todas las delegaciones, en orden.
+export async function leeReuniones() {
+  const desde = new Date(Date.now() - 2 * 60 * 60 * 1000);   // dos horas de cortesía
+  const q = F.query(
+    F.collection(db, 'reuniones'),
+    F.where('cuando', '>=', F.Timestamp.fromDate(desde)),
+    F.orderBy('cuando'),
+    F.limit(50),
+  );
+  const r = await F.getDocs(q);
+  const lista = [];
+  r.forEach(d => {
+    const v = d.data() || {};
+    lista.push({
+      id: d.id,
+      titulo: v.titulo || '',
+      cuando: v.cuando && v.cuando.toDate ? v.cuando.toDate() : null,
+      sala: v.sala || '',
+      convoca: v.convoca || '',
+      nota: v.nota || '',
+    });
+  });
+  return lista;
+}
+
+export async function retiraReunion(id) {
+  await F.deleteDoc(F.doc(db, 'reuniones', id));
+}

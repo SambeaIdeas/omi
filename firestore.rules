@@ -201,6 +201,61 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
+    //  reuniones/{id}  —  las llamadas que convoca cada delegación
+    //
+    //  La cuenta de cada micronación no es solo su ficha: es desde donde
+    //  hace sus cosas, y lo primero es convocar una llamada.
+    //
+    //  Las ve cualquier delegación registrada, porque una convocatoria a la
+    //  que nadie puede asistir no sirve de nada. No las ve quien pase por el
+    //  portal sin cuenta: el nombre de la sala va aquí dentro, y quien lo
+    //  tenga puede entrar en la llamada.
+    //
+    //  Convoca cada cual en su nombre y solo en el suyo: la regla compara
+    //  con el estado de su ficha de usuario, que no se puede cambiar. Así
+    //  nadie convoca una sesión haciéndose pasar por otro estado.
+    // ------------------------------------------------------------------
+    match /reuniones/{id} {
+
+      function salaValida() {
+        return request.resource.data.sala is string
+            && request.resource.data.sala.size() >= 8
+            && request.resource.data.sala.size() <= 60
+            && request.resource.data.sala.matches('^[a-z0-9-]+$');
+      }
+
+      function convocatoriaValida() {
+        return request.resource.data.keys().hasOnly(
+                 ['titulo','cuando','sala','convoca','nota','creado'])
+            && request.resource.data.titulo is string
+            && request.resource.data.titulo.size() > 0
+            && request.resource.data.titulo.size() <= 120
+            && request.resource.data.cuando is timestamp
+            && (!('nota' in request.resource.data)
+                || (request.resource.data.nota is string
+                    && request.resource.data.nota.size() <= 500))
+            && salaValida();
+      }
+
+      allow read: if registrado();
+
+      allow create: if registrado()
+                    && request.resource.data.convoca == miEstado()
+                    && convocatoriaValida();
+
+      //  Solo la toca quien la convocó. La Secretaría puede retirarla, para
+      //  poder limpiar una convocatoria abandonada, pero no cambiarla: una
+      //  convocatoria con la hora movida por otro es peor que ninguna.
+      allow update: if registrado()
+                    && resource.data.convoca == miEstado()
+                    && request.resource.data.convoca == resource.data.convoca
+                    && convocatoriaValida();
+
+      allow delete: if (registrado() && resource.data.convoca == miEstado())
+                    || admin();
+    }
+
+    // ------------------------------------------------------------------
     //  voz/{documento}  —  La Voz de Iberia
     //
     //  El periódico lo lee cualquiera: es público y para eso está. Escribirlo
