@@ -45,3 +45,14 @@ admisiones acordadas en sesión) se deciden en sesión.
 
 Las banderas de los estados proceden de la microwiki de la OMI, bajo CC BY-SA, o las ha
 facilitado la propia delegación.
+
+## Dónde está publicado
+
+| dirección | cómo se actualiza |
+|---|---|
+| https://omi-iberia.netlify.app | despliegue manual, por ahora |
+| https://sambeaideas.github.io/omi/ | sola, en cada push a `main` |
+
+Las dos sirven el mismo `dist/`, que arma `_reunir.sh`. Mientras Netlify no esté
+conectado al repositorio, **puede quedarse atrás**: lo que se publique en GitHub
+Pages no aparece allí hasta que se despliegue a mano.

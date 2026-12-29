@@ -43,7 +43,12 @@ lo que prefieras. Google Analytics no hace falta.
 Actívalo. El enlace mágico por correo no hace falta.
 
 En **Authentication › Settings › Dominios autorizados**, añade
-`sambeaideas.github.io`. Sin esto el acceso no funcionará desde el portal.
+`omi-iberia.netlify.app` y `sambeaideas.github.io`. Sin esto el acceso no
+funcionará desde el portal: Firebase rechaza la petición por dominio no autorizado.
+
+**Cada dirección nueva del portal hay que añadirla aquí.** Es el paso que se olvida
+cuando se cambia de alojamiento, y el síntoma es que las cuentas dejan de funcionar
+de golpe sin que nadie haya tocado el código.
 
 ## 3. Crear la base de datos
 
