@@ -17,7 +17,7 @@ MIEMBROS = [
  # corto, oficial, capital, región, ingreso, diputados, idiomas, iniciales, color
  ('Antiska','Imperio Católico de Antiska','Ciudad de Fragauhston','A Coruña · Castellón · Huelva · Las Palmas de Gran Canaria','22-01-2026','0','Castellano y galego (valenciano cooficial)','AN','#1b3a6f'),
  ('Arjaña','Arjaña','Ladera del Carmolí','Aragón · Huesca','26-10-2025','3','Español','AR','#7a1f2b'),
- ('Cilsur','República Federal de Cilsur','MC-Capital de Cilsur','Castilla y León · Segovia','25-01-2025','3','Español, búlgaro, galego','CI','#13507a'),
+ ('Cilsur','República Federal de Cilsur','MC-Ciudad de Cilsur','Castilla y León · Segovia','25-01-2025','3','Español, búlgaro, galego','CI','#13507a'),
  ('Doán','Principado de Doán','La Torre de Doán','Aragón · Teruel','07-07-2026','1','Español','DO','#8a5a1f'),
  ('Gaztaño','Reino de Gaztaño','Gaztaño','País Vasco · Galicia · C. Valenciana','25-01-2025','2','Español, euskara','GA','#1f5e5a'),
  ('Guadalhorce','Guadalhorce','Guadalhorce','Andalucía · Málaga','03-09-2026','1','Guadalhorcense, español','GU','#9a6a12'),
@@ -46,6 +46,77 @@ def ancla(n):
 # Estados fundadores -> fecha en que volvieron a entrar en la refundacion.
 # Explicito a proposito: antes se deducia de la fecha de ingreso y cualquier
 # correccion de esa fecha hacia desaparecer el distintivo sin avisar.
+# ---- lo que manda cada delegación, por encima de la microwiki (norma 18-12-2026)
+RUTA_DELEG = pathlib.Path(__file__).parent / 'datos' / 'delegaciones.json'
+DELEGACIONES = {}
+if RUTA_DELEG.exists():
+    DELEGACIONES = {k: v for k, v in
+                    json.loads(RUTA_DELEG.read_text(encoding='utf-8')).items()
+                    if not k.startswith('_')}
+
+# campos de la tupla MIEMBROS que una delegación puede sobrescribir
+_CAMPOS_TUPLA = {'oficial': 1, 'capital': 2, 'region': 3,
+                 'ingreso': 4, 'diputados': 5, 'lenguas': 6}
+
+def _aplicar_delegaciones():
+    """Sobrescribe MIEMBROS y DETALLE con lo enviado por cada delegación."""
+    global MIEMBROS
+    nuevos = []
+    for m in MIEMBROS:
+        d = DELEGACIONES.get(m[0])
+        if d:
+            m = list(m)
+            for clave, idx in _CAMPOS_TUPLA.items():
+                if d.get(clave):
+                    m[idx] = d[clave]
+            m = tuple(m)
+        nuevos.append(m)
+    MIEMBROS = nuevos
+    for nombre, d in DELEGACIONES.items():
+        ficha = DETALLE.setdefault(nombre, {})
+        for clave, valor in d.items():
+            if clave in _CAMPOS_TUPLA or clave == 'recibido' or not valor:
+                continue
+            ficha[clave] = valor
+        ficha['fuente'] = 'la delegación'
+        if d.get('recibido'):
+            ficha['recibido'] = d['recibido']
+
+# ======================================================= páginas de estado
+# Lo que cada delegación ha ido mandando y no cabía en la ficha resumida.
+DETALLE = {
+ 'Antiska': dict(
+     jefe='Emperador Ricardo I', gobierno='Monarquía absoluta',
+     lema='Solo por encima del Emperador está Dios',
+     moneda='Euro', fundacion='1 de febrero de 2025, a las 21:40', habitantes='33',
+     ensenas=[('antiska','Bandera nacional, de paz'),
+              ('antiska-guerra','Bandera de guerra'),
+              ('antiska-civil','Bandera civil'),
+              ('antiska-escudo','Escudo de armas')],
+     fuente='la delegación'),
+ 'Sambea': dict(
+     gobierno='Monarquía con Consejo de Ministros', lema='Processus Confidunt',
+     moneda='Sambos', norma='Fueros de Sambea',
+     territorios='Lucastan, Comodela, Valgraŝ, Novaria y Amelêtl',
+     patrona='Santa Teresa de Lisieux', deporte='Kres Encliving',
+     web='https://sambea.netlify.app', fuente='la delegación'),
+ 'Cilsur': dict(
+     moneda='Euro', fundacion='7 de octubre de 2022', habitantes='51',
+     cargo='Aporta la Presidencia de la OMI: <strong>César Sacristán</strong>, presidente desde el 18 de febrero de 2026, en su segundo mandato.',
+     fuente='la microwiki'),
+ 'Gaztaño': dict(jefe='Rey Alejandro I de Arramendi', fuente='la delegación'),
+ 'La Vall': dict(diputado='Eiden I de La Vall', fuente='la delegación'),
+ 'Arjaña': dict(
+     cargo='Aporta la Vicepresidencia de la OMI: <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026.',
+     fuente='la microwiki'),
+ 'La Cuadricueva': dict(fuente='la delegación'),
+}
+
+_aplicar_delegaciones()
+
+# Lo de arriba corre ANTES de construir nada: si se mueve más abajo,
+# las páginas ya compuestas se quedan con los datos viejos de la microwiki.
+
 FUNDADORES = {'Cilsur': '02-07-2025', 'Gaztaño': '02-07-2025'}
 
 BANDERAS = {
@@ -75,7 +146,7 @@ def shell(archivo, titulo, desc, cuerpo, portada=False, activo=None):
     <svg class="crest em-oro" viewBox="0 0 200 200"><use href="#umi-emblema"/></svg>
     <h1>Organización de Micronaciones Ibéricas</h1>
     <p class="motto">Una península, muchas banderas</p>
-    <p class="est">Fundada el XXV de enero de MMXXV · Sede en MC-Capital de Cilsur</p>
+    <p class="est">Fundada el XXV de enero de MMXXV · Sede en MC-Ciudad de Cilsur</p>
   </div>''' if portada else f'''<div class="wrap">
     <a href="index.html" style="display:flex;align-items:center;gap:16px;color:inherit">
       <svg class="crest em-oro" viewBox="0 0 200 200"><use href="#umi-emblema"/></svg>
@@ -320,7 +391,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <dt>Fundación</dt><dd>25 de enero de 2025</dd>
         <dt>Refundación</dt><dd>2 de julio de 2025</dd>
         <dt>Predecesora</dt><dd>Unión Ibérica (2007–2025)</dd>
-        <dt>Sede</dt><dd>MC-Capital de Cilsur</dd>
+        <dt>Sede</dt><dd>MC-Ciudad de Cilsur</dd>
         <dt>Estados miembros</dt><dd>17</dd>
         <dt>Observadores</dt><dd>1 · Imbrasia</dd>
         <dt>Asociados</dt><dd>1 · Karnia-Rutenia</dd>
@@ -435,7 +506,7 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
       <h3>Qué hace</h3>
       <p>El Parlamento de la OMI es su <strong>poder legislativo</strong>. Aprueba las adhesiones de nuevos estados, elige la Presidencia, la Vicepresidencia y la Secretaría, y resuelve las crisis entre miembros.</p>
       <p>Cada estado acredita <strong>delegados en función de su censo</strong>. Algunos estados tienen derecho a más escaños de los que ocupan: la representación efectiva depende de que el estado designe a sus diputados.</p>
-      <p>La sede está en MC-Capital de Cilsur. Durante la presidencia de Alejandro de Arramendi se construyó la sede parlamentaria en Minecraft.</p>
+      <p>La sede está en MC-Ciudad de Cilsur. Durante la presidencia de Alejandro de Arramendi se construyó la sede parlamentaria en Minecraft.</p>
 
       <h3 id="presidencia">La Presidencia</h3>
       <p>Elegida por el Parlamento. <strong>César Sacristán</strong> es el primer miembro en ejercer dos mandatos presidenciales, el actual desde el 18 de febrero de 2026.</p>
@@ -448,7 +519,7 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
         <dt>Secretario</dt><dd>Miguel Soriano · U. Carpetana</dd>
         <dt>Delegaciones</dt><dd>17</dd>
         <dt>Escaños acreditados</dt><dd>{total_dip}</dd>
-        <dt>Sede</dt><dd>MC-Capital de Cilsur</dd>
+        <dt>Sede</dt><dd>MC-Ciudad de Cilsur</dd>
       </dl>
     </aside>
   </div>
@@ -698,73 +769,6 @@ gracias = banner('Candidatura recibida', 'Gracias',
   </div>
 </section>"""
 
-# ---- lo que manda cada delegación, por encima de la microwiki (norma 18-12-2026)
-RUTA_DELEG = pathlib.Path(__file__).parent / 'datos' / 'delegaciones.json'
-DELEGACIONES = {}
-if RUTA_DELEG.exists():
-    DELEGACIONES = {k: v for k, v in
-                    json.loads(RUTA_DELEG.read_text(encoding='utf-8')).items()
-                    if not k.startswith('_')}
-
-# campos de la tupla MIEMBROS que una delegación puede sobrescribir
-_CAMPOS_TUPLA = {'oficial': 1, 'capital': 2, 'region': 3,
-                 'ingreso': 4, 'diputados': 5, 'lenguas': 6}
-
-def _aplicar_delegaciones():
-    """Sobrescribe MIEMBROS y DETALLE con lo enviado por cada delegación."""
-    global MIEMBROS
-    nuevos = []
-    for m in MIEMBROS:
-        d = DELEGACIONES.get(m[0])
-        if d:
-            m = list(m)
-            for clave, idx in _CAMPOS_TUPLA.items():
-                if d.get(clave):
-                    m[idx] = d[clave]
-            m = tuple(m)
-        nuevos.append(m)
-    MIEMBROS = nuevos
-    for nombre, d in DELEGACIONES.items():
-        ficha = DETALLE.setdefault(nombre, {})
-        for clave, valor in d.items():
-            if clave in _CAMPOS_TUPLA or clave == 'recibido' or not valor:
-                continue
-            ficha[clave] = valor
-        ficha['fuente'] = 'la delegación'
-        if d.get('recibido'):
-            ficha['recibido'] = d['recibido']
-
-# ======================================================= páginas de estado
-# Lo que cada delegación ha ido mandando y no cabía en la ficha resumida.
-DETALLE = {
- 'Antiska': dict(
-     jefe='Emperador Ricardo I', gobierno='Monarquía absoluta',
-     lema='Solo por encima del Emperador está Dios',
-     moneda='Euro', fundacion='1 de febrero de 2025, a las 21:40', habitantes='33',
-     ensenas=[('antiska','Bandera nacional, de paz'),
-              ('antiska-guerra','Bandera de guerra'),
-              ('antiska-civil','Bandera civil'),
-              ('antiska-escudo','Escudo de armas')],
-     fuente='la delegación'),
- 'Sambea': dict(
-     gobierno='Monarquía con Consejo de Ministros', lema='Processus Confidunt',
-     moneda='Sambos', norma='Fueros de Sambea',
-     territorios='Lucastan, Comodela, Valgraŝ, Novaria y Amelêtl',
-     patrona='Santa Teresa de Lisieux', deporte='Kres Encliving',
-     web='https://sambea.netlify.app', fuente='la delegación'),
- 'Cilsur': dict(
-     moneda='Euro', fundacion='7 de octubre de 2022', habitantes='51',
-     cargo='Aporta la Presidencia de la OMI: <strong>César Sacristán</strong>, presidente desde el 18 de febrero de 2026, en su segundo mandato.',
-     fuente='la microwiki'),
- 'Gaztaño': dict(jefe='Rey Alejandro I de Arramendi', fuente='la delegación'),
- 'La Vall': dict(diputado='Eiden I de La Vall', fuente='la delegación'),
- 'Arjaña': dict(
-     cargo='Aporta la Vicepresidencia de la OMI: <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026.',
-     fuente='la microwiki'),
- 'La Cuadricueva': dict(fuente='la delegación'),
-}
-
-_aplicar_delegaciones()
 
 # Campos que debería tener toda ficha completa; los que falten se piden al final.
 DESEABLES = [('jefe','jefe de Estado'), ('gobierno','forma de gobierno'),
