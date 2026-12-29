@@ -11,12 +11,12 @@
 //    Configuración del proyecto › Tus apps › App web › Configuración del SDK
 // ----------------------------------------------------------------------
 export const CONFIG = {
-  apiKey:            "PENDIENTE",
-  authDomain:        "PENDIENTE.firebaseapp.com",
-  projectId:         "PENDIENTE",
-  storageBucket:     "PENDIENTE.firebasestorage.app",
-  messagingSenderId: "PENDIENTE",
-  appId:             "PENDIENTE"
+  apiKey:            "AIzaSyAxCRMLnfl_twPZfDDAbS_PnGlnkcqIpJY",
+  authDomain:        "omi-cuentas.firebaseapp.com",
+  projectId:         "omi-cuentas",
+  storageBucket:     "omi-cuentas.firebasestorage.app",
+  messagingSenderId: "45044706211",
+  appId:             "1:45044706211:web:209d19778677b49845c816"
 };
 
 export const SIN_CONFIGURAR = CONFIG.projectId === "PENDIENTE";
