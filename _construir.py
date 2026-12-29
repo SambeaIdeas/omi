@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Genera las páginas del portal de la UMI a partir de una plantilla común.
+"""Genera las páginas del portal de la OMI a partir de una plantilla común.
 Editar el contenido aquí y ejecutar:  python3 _construir.py
 Las páginas resultantes son HTML estático, sin dependencias."""
-import html, pathlib
+import html
+import pathlib
+import re
+import unicodedata
 
 DEFS = open('js/_defs.html', encoding='utf-8').read()
 
@@ -26,12 +29,15 @@ MIEMBROS = [
  ('La Vall','Reino de La Vall y el Estado Libre del Llobregat','Anguilaria · Losas · Solana','C. Valenciana (Valencia y Alicante) · Barcelona · Comunidad de Madrid','10-08-2026','1','Castellano, valenciano','LV','#a04418'),
  ('Pilatia','Pilatia','Isla de Cabrera','Illes Balears','06-07-2025','1','Àrab, français, català','PI','#1a6e8c'),
  ('Punto Aural','Punto Aural','Costà','Catalunya · Barcelona','09-08-2026','1','Català, español, english','PA','#6b2342'),
- ('Sambea','Monarquía de Sambea','Sambeagrado','C. Valenciana · Valencia','25-09-2026','1','Español, esperanto','SA','#2d4a8a'),
+ ('Sambea','Monarquía de Sambea','Sambeagrado','C. Valenciana · Valencia','17-10-2026','2','Español, esperanto','SA','#2d4a8a'),
  ('Santander','Santander','Santander','Cantabria','18-10-2025','1','Español, english, latín','ST','#1d3f66'),
  ('Reino Templario','Reino Templario','Peñíscola','C. Valenciana · Castellón','23-10-2025','1','Español','TP','#8c1a1a'),
  ('Unión Carpetana','Unión Carpetana','Plaza Chiloeches','Comunidad de Madrid','02-07-2025','3','Español','UC','#3a5a2a'),
  ('Valoria','Valoria','—','Portugal · Viseu','08-07-2026','2','Português','VA','#1f6b3a'),
  ('Zavidia','Reino de Zavidia','—','Comunidad de Madrid','01-08-2026','2','Nederlands, español','ZA','#5a3a1f'),
+ ('Ikerlàndia','República de Ikerlàndia','La Guárina','Catalunya · Barcelona','31-10-2026','2','Español, ikerlandés','IK','#1f5f6b'),
+ ('Urilandia','Urilandia','—','Comunidad de Madrid','24-10-2026','0','Español','UR','#6b3f7a'),
+ ('Santo Granate','Santo Granate','—','C. Valenciana · Castellón','20-12-2026','2','—','SG','#7a1f35'),
 ]
 
 import json
@@ -39,8 +45,11 @@ import json
 def e(t): return html.escape(str(t), quote=False)
 
 def ancla(n):
-    return (n.lower().replace(' ','-').replace('ñ','n').replace('á','a')
-             .replace('é','e').replace('í','i').replace('ó','o').replace('ú','u'))
+    # Sin lista de acentos a mano: cualquiera que falte (à, ç, ü...) se colaba
+    # en un id y rompia el enlace sin avisar.
+    base = unicodedata.normalize('NFD', n.lower().replace(' ', '-'))
+    base = ''.join(c for c in base if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9-]', '', base.replace('ç', 'c'))
 
 
 # Estados fundadores -> fecha en que volvieron a entrar en la refundacion.
@@ -275,7 +284,7 @@ portada = f'''<div class="lede">
       <span class="sc">Oficios en ejercicio</span>
       <h2>Quién gobierna la OMI</h2>
       <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
-      <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los diecisiete estados.</p>
+      <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los veinte estados.</p>
     </div>
     <div class="insts">
       <div class="inst"><span class="sc">Presidencia</span><h3>Miguel Soriano</h3>
@@ -368,7 +377,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <div style="background:#EC220C;color:#fff">#EC220C</div>
       </div>
       <h4>El emblema</h4>
-      <p>Una corona de laurel en oro, abierta por arriba y cruzada por abajo, rodea la silueta de la península ibérica con las Baleares. Sobre ella, <strong>diecisiete estrellas doradas: una por cada estado miembro</strong>, situada sobre la región que ese estado reivindica.</p>
+      <p>Una corona de laurel en oro, abierta por arriba y cruzada por abajo, rodea la silueta de la península ibérica con las Baleares. Sobre ella, <strong>veinte estrellas doradas: una por cada estado miembro</strong>, situada sobre la región que ese estado reivindica.</p>
       <p>El número de estrellas cambia con la OMI. Al ingresar o salir un estado, el emblema se actualiza.</p>
 
       <h3 id="lenguas">Régimen lingüístico</h3>
@@ -459,7 +468,7 @@ estados = banner('Directorio', 'Estados miembros',
   'Estados miembros') + f'''
 <section>
   <div class="wrap">
-    <div class="head"><span class="sc">Miembros plenos</span><h2>Los diecisiete</h2>
+    <div class="head"><span class="sc">Miembros plenos</span><h2>Los veinte</h2>
       <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
       <p>Ordenados alfabéticamente. Cada uno acredita delegados ante el Parlamento en función de su censo.</p>
       <p class="apunte">Los dos estados fundadores, <strong>Cilsur</strong> y <strong>Gaztaño</strong>, ingresaron en la primera fundación y volvieron a entrar en la refundación del 2 de julio de 2025.</p></div>
@@ -517,7 +526,7 @@ filas_dip = '\n        '.join(
   for m in sorted(MIEMBROS, key=lambda x: (-(int(x[5]) if x[5].isdigit() else -1), x[0])))
 total_dip = sum(int(m[5]) for m in MIEMBROS if m[5].isdigit())
 
-parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de la OMI, donde se sientan las delegaciones de los diecisiete estados.', 'Parlamento') + f'''
+parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de la OMI, donde se sientan las delegaciones de los veinte estados.', 'Parlamento') + f'''
 <section>
   <div class="wrap dos">
     <div class="prosa">
@@ -651,7 +660,7 @@ tl = '\n      '.join(f'''<div class="tl-item"><p class="y">{e(a)}</p><h3>{e(t)}<
                    for a,t,d in HITOS)
 
 historia = banner('Anales', 'Historia de la OMI',
-  'De la Unión Ibérica de 2007 a los diecisiete estados de hoy, pasando por una disolución y una refundación.',
+  'De la Unión Ibérica de 2007 a los veinte estados de hoy, pasando por una disolución y una refundación.',
   'Historia') + f'''
 <section class="historia">
   <div class="wrap">
@@ -1389,7 +1398,7 @@ REUNIONES_CUERPO = '''
       como <strong>tu micronación</strong>.</li>
     <li>El micrófono empieza <strong>cerrado</strong>. Lo abres cuando tengas la palabra.</li>
     <li>La sala no graba nada. Si el Parlamento quiere acta, alguien la escribe.</li>
-    <li>Cabe toda la OMI a la vez, pero con diecisiete delegaciones conviene turnarse.</li>
+    <li>Cabe toda la OMI a la vez, pero con veinte delegaciones conviene turnarse.</li>
   </ul>
 
   <p class="cu-nota">El servicio lo presta <a href="https://jitsi.org/">Jitsi</a>, que
@@ -1739,11 +1748,11 @@ function carga(d) {
 
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
-  'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, seis lenguas y un parlamento común desde 2025.', portada, True),
+  'Portal oficial de la Organización de Micronaciones Ibéricas: veinte estados, seis lenguas y un parlamento común desde 2025.', portada, True),
  ('la-omi.html','La OMI · Organización de Micronaciones Ibéricas',
   'Qué es la Organización de Micronaciones Ibéricas: objeto, origen, símbolos y régimen lingüístico.', la_omi, False),
  ('estados.html','Estados miembros · Organización de Micronaciones Ibéricas',
-  'Los diecisiete estados miembros de la OMI, más observadores, asociados, candidatos y antiguos miembros.', estados, False),
+  'Los veinte estados miembros de la OMI, más observadores, asociados, candidatos y antiguos miembros.', estados, False),
  ('parlamento.html','Parlamento · Organización de Micronaciones Ibéricas',
   'El Parlamento de la OMI: composición, reparto de escaños y series históricas de la Presidencia, la Vicepresidencia y la Secretaría.', parlamento, False),
  ('cronica.html','Crónica · Organización de Micronaciones Ibéricas',
