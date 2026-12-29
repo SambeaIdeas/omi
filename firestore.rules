@@ -144,6 +144,60 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
+    //  voz/{documento}  —  La Voz de Iberia
+    //
+    //  El periódico lo lee cualquiera: es público y para eso está. Escribirlo
+    //  solo puede quien tenga `redaccion: true` en su ficha de usuario, y eso
+    //  únicamente lo pone la Secretaría desde la consola: el alta por la web
+    //  solo admite los campos estado, correo y alta, así que nadie puede
+    //  nombrarse redactor a sí mismo.
+    // ------------------------------------------------------------------
+    function redactor() {
+      return registrado()
+          && get(fichaUsuario()).data.get('redaccion', false) == true;
+    }
+
+    match /voz/{documento} {
+      allow read: if true;
+
+      allow write: if redactor()
+                   && request.resource.data.keys().hasOnly([
+                        'numero','fecha','lema','portada','secundarias',
+                        'columna','breves','recuadro','actualizado','firmado'
+                      ])
+                   && vozValida();
+    }
+
+    // Topes para que una cuenta de redacción comprometida no pueda volcar
+    // cualquier cosa en la portada del portal.
+    function vozTexto(campo, tope) {
+      return !(campo in request.resource.data)
+          || (request.resource.data[campo] is string
+              && request.resource.data[campo].size() <= tope);
+    }
+    function vozLista(campo, tope) {
+      return !(campo in request.resource.data)
+          || (request.resource.data[campo] is list
+              && request.resource.data[campo].size() <= tope);
+    }
+    function vozValida() {
+      return vozTexto('fecha', 60)
+          && vozTexto('lema', 160)
+          && vozTexto('firmado', 120)
+          && vozLista('secundarias', 6)
+          && vozLista('breves', 10)
+          && (!('numero' in request.resource.data)
+              || (request.resource.data.numero is int
+                  && request.resource.data.numero >= 0
+                  && request.resource.data.numero <= 9999))
+          && (!('portada'  in request.resource.data) || request.resource.data.portada  is map)
+          && (!('columna'  in request.resource.data) || request.resource.data.columna  is map)
+          && (!('recuadro' in request.resource.data) || request.resource.data.recuadro is map)
+          && (!('actualizado' in request.resource.data)
+              || request.resource.data.actualizado == request.time);
+    }
+
+    // ------------------------------------------------------------------
     //  config/{documento}  —  ajustes que la Secretaría cambia sin publicar
     //
     //  Aquí vive el nombre de la sala de reuniones. No se publica en el

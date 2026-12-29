@@ -993,116 +993,32 @@ gracias_ficha = banner('Ficha recibida', 'Gracias',
   </section>"""
 
 # ================================================================ escritura
-# ---- La Voz de Iberia: el contenido vive en datos/voz.json ----------
-RUTA_VOZ = pathlib.Path(__file__).parent / 'datos' / 'voz.json'
-VOZ = {}
-if RUTA_VOZ.exists():
-    VOZ = {k: v for k, v in json.loads(RUTA_VOZ.read_text(encoding='utf-8')).items()
-           if not k.startswith('_')}
-
-def _h(valor, etiqueta):
-    """Texto escapado, o un hueco marcado si la delegación aún no lo ha escrito."""
-    valor = (valor or '').strip()
-    if valor:
-        return e(valor)
-    return '<span class="voz-hueco">' + e(etiqueta) + '</span>'
-
-def _parrafos(lista, etiqueta):
-    lista = [p.strip() for p in (lista or []) if p and p.strip()]
-    if not lista:
-        return '<p class="vacio"><span class="voz-hueco">' + e(etiqueta) + '</span></p>'
-    return '\n        '.join('<p>' + e(p) + '</p>' for p in lista)
-
-def _pieza(d, clase, tit_clase, etiq):
-    partes = []
-    if d.get('seccion') or etiq:
-        partes.append('<span class="voz-sec">' + e(d.get('seccion') or etiq) + '</span>')
-    if 'antetitulo' in d:
-        a = (d.get('antetitulo') or '').strip()
-        if a:
-            partes.append('<p class="voz-ante">' + e(a) + '</p>')
-    partes.append('<h2 class="' + tit_clase + '">' + _h(d.get('titular'), 'Titular') + '</h2>')
-    if 'entradilla' in d:
-        ent = (d.get('entradilla') or '').strip()
-        if ent:
-            partes.append('<p class="voz-entra">' + e(ent) + '</p>')
-    f = (d.get('firma') or '').strip()
-    lu = (d.get('lugar') or '').strip()
-    if f or lu:
-        partes.append('<p class="voz-firma"><span>' + e(f or 'Sin firmar') + '</span>'
-                      + (' · ' + e(lu) if lu else '') + '</p>')
-    partes.append('<div class="voz-cuerpo">' + _parrafos(d.get('cuerpo'), 'Cuerpo del texto') + '</div>')
-    return '<article class="' + clase + '">' + '\n        '.join(partes) + '</article>'
-
-_vp = VOZ.get('portada', {})
-_vsec = VOZ.get('secundarias', [])
-_vcol = VOZ.get('columna', {})
-_vbre = VOZ.get('breves', [])
-_vrec = VOZ.get('recuadro', {})
-
-_breves_html = '\n          '.join(
-    '<div class="voz-breve"><h3 class="voz-tit3">' + _h(b.get('titular'), 'Breve')
-    + '</h3><p>' + ((e(b['texto'].strip())) if (b.get('texto') or '').strip()
-                    else '<span class="voz-hueco">Texto del breve</span>') + '</p></div>'
-    for b in _vbre) or '<p><span class="voz-hueco">Sin breves</span></p>'
-
-_rec_html = '\n            '.join(
-    '<li>' + (e(l.strip()) if l and l.strip()
-              else '<span class="voz-hueco">Línea pendiente</span>') + '</li>'
-    for l in _vrec.get('lineas', [])) or '<li><span class="voz-hueco">Sin contenido</span></li>'
-
-_sec_html = '\n      '.join(
-    _pieza(s, 'voz-pieza voz-col2', 'voz-tit2', 'Actualidad') for s in _vsec)
+# ---- La Voz de Iberia ------------------------------------------------
+# El periódico se dibuja en js/voz.js, no aquí. Aquí solo queda el hueco.
+#
+# Antes se armaba en este archivo a partir de datos/voz.json. Desde que la
+# redacción puede publicar números desde la web, hace falta dibujarlo en el
+# navegador, y mantener dos plantillas del mismo periódico es la forma segura
+# de que acaben enseñando cosas distintas. Hay una sola, y está en js/voz.js.
+#
+# js/voz.js lee primero Firestore (lo último publicado) y, si no contesta,
+# datos/voz.json, que _reunir.sh copia al sitio como voz.json.
 
 VOZ_CUERPO = '''
-<div class="voz"><div class="voz-wrap">
-
-  <header class="voz-cab">
-    <p class="voz-orla">Órgano de prensa · Organización de Micronaciones Ibéricas</p>
-    <h1 class="voz-nombre">La <em>Voz</em> de Iberia</h1>
-    <p class="voz-lema">''' + e(VOZ.get('lema', '')) + '''</p>
-    <hr class="voz-filete">
-    <div class="voz-data">
-      <span>Número ''' + e(str(VOZ.get('numero', 1))) + '''</span>
-      <span><b>''' + (e(VOZ['fecha'].strip()) if (VOZ.get('fecha') or '').strip()
-                      else 'Sin fechar') + '''</b></span>
-      <span>Edición de los viernes</span>
-    </div>
-    <hr class="voz-filete2">
-  </header>
-
-  <div class="voz-rej">
-    <main class="voz-main">
-      ''' + _pieza(_vp, 'voz-col2', 'voz-tit', 'En portada') + '''
-      ''' + _sec_html + '''
-    </main>
-
-    <aside class="voz-lat">
-      <div class="voz-caja">
-        <h3>''' + e(_vrec.get('titulo') or 'El Parlamento esta semana') + '''</h3>
-        <ul>
-            ''' + _rec_html + '''
-        </ul>
-      </div>
-
-      <div>
-        <span class="voz-sec">Breves</span>
-          ''' + _breves_html + '''
-      </div>
-
-      <div class="voz-op">
-        ''' + _pieza(_vcol, '', 'voz-tit2', 'Opinión') + '''
-      </div>
-    </aside>
-  </div>
-
-  <footer class="voz-pie">
-    <p><strong>La Voz de Iberia</strong> se publica los viernes. Lo que mandan las
-    delegaciones entra en el número siguiente.<br>
-    ¿Tenéis algo que contar? Escribid a la Secretaría o abrid una ficha en el portal.</p>
-  </footer>
-
+<div class="voz"><div class="voz-wrap" id="voz">
+  <p class="voz-cargando">Cargando el número…</p>
 </div></div>
+
+<script type="module">
+import { monta } from './js/voz.js';
+const raiz = document.getElementById('voz');
+try {
+  await monta(raiz);
+} catch (e) {
+  raiz.innerHTML = '<p class="voz-cargando">No se ha podido cargar el número. '
+    + 'Prueba a recargar la página.</p>';
+}
+</script>
 '''
 
 # ---- OMI-Cuentas: entrada y panel de delegación ---------------------
@@ -1602,6 +1518,205 @@ window.addEventListener('beforeunload', () => { if (jitsi) jitsi.dispose(); });
 </script>
 '''
 
+REDACCION_CUERPO = '''
+<div class="cu cu-ancho">
+  <h2>Redacción de La Voz de Iberia</h2>
+  <p class="cu-sub">Lo que guardes aquí sale <strong>en cuanto lo guardes</strong>.
+  No espera al viernes: esto es el periódico, no la ficha de un estado.</p>
+
+  <div id="quien" class="cu-quien" hidden>
+    <div><span>Firmando como</span><br><b id="nombre">—</b></div>
+    <div class="cu-fila" style="margin:0">
+      <a class="cu-bot cu-bot2" href="voz.html" target="_blank" rel="noopener">Ver el periódico</a>
+      <button class="cu-bot cu-bot2" id="salir" type="button">Salir</button>
+    </div>
+  </div>
+
+  <div id="aviso" class="cu-aviso" hidden></div>
+
+  <div id="cerrado" class="cu-caja" hidden>
+    <h3 style="margin-top:0">Esto es para la redacción</h3>
+    <p class="cu-nota">Publicar en el portal no es lo mismo que rellenar la ficha de
+    un estado, así que hace falta una cuenta con permiso de redacción. Si crees que
+    deberías tenerlo, habla con la Secretaría.</p>
+    <div class="cu-fila"><a class="cu-bot" href="entrada.html">Entrar</a></div>
+  </div>
+
+  <form id="redac" class="cu-caja" hidden>
+    <div class="cu-rej">
+      <div class="cu-campo"><label for="numero">Número</label>
+        <input id="numero" type="text" inputmode="numeric"></div>
+      <div class="cu-campo"><label for="fecha">Fecha</label>
+        <input id="fecha" type="text" placeholder="Viernes 2 de enero de 2027"></div>
+    </div>
+    <div class="cu-campo"><label for="lema">Lema de cabecera</label>
+      <input id="lema" type="text"></div>
+
+    <div class="cu-grupo">
+      <h3>En portada</h3>
+      <div class="cu-campo"><label for="p_ante">Antetítulo</label><input id="p_ante" type="text"></div>
+      <div class="cu-campo"><label for="p_tit">Titular</label><input id="p_tit" type="text"></div>
+      <div class="cu-campo"><label for="p_ent">Entradilla</label><textarea id="p_ent"></textarea></div>
+      <div class="cu-rej">
+        <div class="cu-campo"><label for="p_fir">Firma</label><input id="p_fir" type="text"></div>
+        <div class="cu-campo"><label for="p_lug">Lugar</label><input id="p_lug" type="text"></div>
+      </div>
+      <div class="cu-campo"><label for="p_cue">Cuerpo</label>
+        <textarea id="p_cue" rows="8"></textarea>
+        <small>Un párrafo por línea en blanco entre medias.</small></div>
+    </div>
+
+    <div class="cu-grupo"><h3>Segunda noticia</h3><div id="s0"></div></div>
+    <div class="cu-grupo"><h3>Tercera noticia</h3><div id="s1"></div></div>
+
+    <div class="cu-grupo">
+      <h3>Columna de opinión</h3>
+      <div class="cu-campo"><label for="c_tit">Titular</label><input id="c_tit" type="text"></div>
+      <div class="cu-campo"><label for="c_fir">Firma</label><input id="c_fir" type="text"></div>
+      <div class="cu-campo"><label for="c_cue">Cuerpo</label><textarea id="c_cue" rows="6"></textarea></div>
+    </div>
+
+    <div class="cu-grupo"><h3>Breves</h3><div id="breves"></div></div>
+
+    <div class="cu-grupo">
+      <h3>Recuadro lateral</h3>
+      <div class="cu-campo"><label for="r_tit">Título</label><input id="r_tit" type="text"></div>
+      <div class="cu-campo"><label for="r_lin">Líneas</label>
+        <textarea id="r_lin" rows="5"></textarea><small>Una por línea.</small></div>
+    </div>
+
+    <div class="cu-fila">
+      <button class="cu-bot" id="guardar" type="submit">Publicar el número</button>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano } from './js/omi-cuentas.js';
+
+const caja    = document.getElementById('aviso');
+const cerrado = document.getElementById('cerrado');
+const form    = document.getElementById('redac');
+const quien   = document.getElementById('quien');
+const v = id => document.getElementById(id);
+
+// Las dos noticias secundarias y los tres breves son iguales: se montan solos.
+for (const i of [0, 1]) {
+  v('s' + i).innerHTML =
+    '<div class="cu-campo"><label>Sección</label><input id="s' + i + '_sec" type="text"></div>'
+  + '<div class="cu-campo"><label>Titular</label><input id="s' + i + '_tit" type="text"></div>'
+  + '<div class="cu-campo"><label>Entradilla</label><textarea id="s' + i + '_ent"></textarea></div>'
+  + '<div class="cu-campo"><label>Firma</label><input id="s' + i + '_fir" type="text"></div>'
+  + '<div class="cu-campo"><label>Cuerpo</label><textarea id="s' + i + '_cue" rows="6"></textarea></div>';
+}
+v('breves').innerHTML = [0, 1, 2].map(i =>
+    '<div class="cu-campo"><label>Breve ' + (i + 1) + ' · titular</label>'
+  + '<input id="b' + i + '_tit" type="text"></div>'
+  + '<div class="cu-campo"><label>Breve ' + (i + 1) + ' · texto</label>'
+  + '<textarea id="b' + i + '_txt"></textarea></div>').join('');
+
+const trozos = t => (t || '').split(/\\n\\s*\\n/).map(x => x.trim()).filter(Boolean);
+const lineas = t => (t || '').split('\\n').map(x => x.trim()).filter(Boolean);
+
+let A = null;
+try { A = await arranca(); }
+catch (e) { cerrado.hidden = false; aviso(caja, 'Las cuentas no están configuradas.', 'info'); }
+
+if (A) {
+  const { auth, db, F } = A;
+
+  F.onAuthStateChanged(auth, async u => {
+    if (!u || !u.emailVerified) { cerrado.hidden = false; return; }
+
+    let perfil = null;
+    try { perfil = (await F.getDoc(F.doc(db, 'usuarios', u.uid))).data(); }
+    catch (e) { perfil = null; }
+
+    if (!perfil || perfil.redaccion !== true) {
+      cerrado.hidden = false;
+      aviso(caja, 'Tu cuenta no tiene permiso de redacción.', 'mal');
+      return;
+    }
+
+    v('nombre').textContent = perfil.firmado || u.email;
+    quien.hidden = false;
+    form.hidden = false;
+
+    // Trae el número que esté publicado, para corregirlo en vez de empezar de cero.
+    try {
+      const d = await F.getDoc(F.doc(db, 'voz', 'actual'));
+      if (d.exists()) carga(d.data());
+    } catch (e) { /* número nuevo */ }
+  });
+
+  v('salir').addEventListener('click', () => F.signOut(auth).then(() => location.reload()));
+
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    caja.hidden = true;
+    const btn = v('guardar');
+    btn.disabled = true; btn.textContent = 'Publicando…';
+
+    const n = parseInt(v('numero').value, 10);
+    const datos = {
+      numero: isNaN(n) ? 1 : n,
+      fecha: v('fecha').value.trim(),
+      lema:  v('lema').value.trim(),
+      portada: {
+        antetitulo: v('p_ante').value.trim(), titular: v('p_tit').value.trim(),
+        entradilla: v('p_ent').value.trim(),  firma:   v('p_fir').value.trim(),
+        lugar: v('p_lug').value.trim(),       cuerpo:  trozos(v('p_cue').value)
+      },
+      secundarias: [0, 1].map(i => ({
+        seccion: v('s'+i+'_sec').value.trim(), titular: v('s'+i+'_tit').value.trim(),
+        entradilla: v('s'+i+'_ent').value.trim(), firma: v('s'+i+'_fir').value.trim(),
+        cuerpo: trozos(v('s'+i+'_cue').value)
+      })),
+      columna: {
+        seccion: 'Opinión', titular: v('c_tit').value.trim(),
+        firma: v('c_fir').value.trim(), cuerpo: trozos(v('c_cue').value)
+      },
+      breves: [0, 1, 2].map(i => ({
+        titular: v('b'+i+'_tit').value.trim(), texto: v('b'+i+'_txt').value.trim()
+      })),
+      recuadro: { titulo: v('r_tit').value.trim(), lineas: lineas(v('r_lin').value) },
+      actualizado: F.serverTimestamp()
+    };
+
+    try {
+      await F.setDoc(F.doc(db, 'voz', 'actual'), datos);
+      aviso(caja, 'Número ' + datos.numero + ' publicado. Ya se ve en La Voz.', 'bien');
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal');
+    }
+    btn.disabled = false; btn.textContent = 'Publicar el número';
+  });
+}
+
+function carga(d) {
+  const p = d.portada || {}, c = d.columna || {}, r = d.recuadro || {};
+  v('numero').value = d.numero == null ? '' : d.numero;
+  v('fecha').value = d.fecha || ''; v('lema').value = d.lema || '';
+  v('p_ante').value = p.antetitulo || ''; v('p_tit').value = p.titular || '';
+  v('p_ent').value = p.entradilla || ''; v('p_fir').value = p.firma || '';
+  v('p_lug').value = p.lugar || ''; v('p_cue').value = (p.cuerpo || []).join('\\n\\n');
+  (d.secundarias || []).forEach((s, i) => {
+    if (i > 1) return;
+    v('s'+i+'_sec').value = s.seccion || ''; v('s'+i+'_tit').value = s.titular || '';
+    v('s'+i+'_ent').value = s.entradilla || ''; v('s'+i+'_fir').value = s.firma || '';
+    v('s'+i+'_cue').value = (s.cuerpo || []).join('\\n\\n');
+  });
+  v('c_tit').value = c.titular || ''; v('c_fir').value = c.firma || '';
+  v('c_cue').value = (c.cuerpo || []).join('\\n\\n');
+  (d.breves || []).forEach((b, i) => {
+    if (i > 2) return;
+    v('b'+i+'_tit').value = b.titular || ''; v('b'+i+'_txt').value = b.texto || '';
+  });
+  v('r_tit').value = r.titulo || ''; v('r_lin').value = (r.lineas || []).join('\\n');
+}
+</script>
+'''
+
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
   'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, seis lenguas y un parlamento común desde 2025.', portada, True),
@@ -1623,6 +1738,9 @@ PAGINAS = [
  ('entrada.html','Acceso de delegaciones · Organización de Micronaciones Ibéricas',
   'Acceso para las delegaciones de los estados miembros de la OMI.',
   ENTRADA_CUERPO, False),
+ ('redaccion.html','Redacción de La Voz · Organización de Micronaciones Ibéricas',
+  'Publicación de los números de La Voz de Iberia.',
+  REDACCION_CUERPO, False),
  ('reuniones.html','Sala de reuniones · Organización de Micronaciones Ibéricas',
   'Sala de videollamada del Parlamento y la Secretaría de la OMI.',
   REUNIONES_CUERPO, False),

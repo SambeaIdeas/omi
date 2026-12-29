@@ -133,66 +133,20 @@
 </nav>
 
 
-<div class="voz"><div class="voz-wrap">
-
-  <header class="voz-cab">
-    <p class="voz-orla">Órgano de prensa · Organización de Micronaciones Ibéricas</p>
-    <h1 class="voz-nombre">La <em>Voz</em> de Iberia</h1>
-    <p class="voz-lema">Periódico de la Organización de Micronaciones Ibéricas</p>
-    <hr class="voz-filete">
-    <div class="voz-data">
-      <span>Número 1</span>
-      <span><b>Sin fechar</b></span>
-      <span>Edición de los viernes</span>
-    </div>
-    <hr class="voz-filete2">
-  </header>
-
-  <div class="voz-rej">
-    <main class="voz-main">
-      <article class="voz-col2"><span class="voz-sec">En portada</span>
-        <h2 class="voz-tit"><span class="voz-hueco">Titular</span></h2>
-        <div class="voz-cuerpo"><p class="vacio"><span class="voz-hueco">Cuerpo del texto</span></p></div></article>
-      <article class="voz-pieza voz-col2"><span class="voz-sec">Actualidad</span>
-        <h2 class="voz-tit2"><span class="voz-hueco">Titular</span></h2>
-        <div class="voz-cuerpo"><p class="vacio"><span class="voz-hueco">Cuerpo del texto</span></p></div></article>
-      <article class="voz-pieza voz-col2"><span class="voz-sec">Actualidad</span>
-        <h2 class="voz-tit2"><span class="voz-hueco">Titular</span></h2>
-        <div class="voz-cuerpo"><p class="vacio"><span class="voz-hueco">Cuerpo del texto</span></p></div></article>
-    </main>
-
-    <aside class="voz-lat">
-      <div class="voz-caja">
-        <h3>El Parlamento esta semana</h3>
-        <ul>
-            <li><span class="voz-hueco">Línea pendiente</span></li>
-            <li><span class="voz-hueco">Línea pendiente</span></li>
-            <li><span class="voz-hueco">Línea pendiente</span></li>
-        </ul>
-      </div>
-
-      <div>
-        <span class="voz-sec">Breves</span>
-          <div class="voz-breve"><h3 class="voz-tit3"><span class="voz-hueco">Breve</span></h3><p><span class="voz-hueco">Texto del breve</span></p></div>
-          <div class="voz-breve"><h3 class="voz-tit3"><span class="voz-hueco">Breve</span></h3><p><span class="voz-hueco">Texto del breve</span></p></div>
-          <div class="voz-breve"><h3 class="voz-tit3"><span class="voz-hueco">Breve</span></h3><p><span class="voz-hueco">Texto del breve</span></p></div>
-      </div>
-
-      <div class="voz-op">
-        <article class=""><span class="voz-sec">Opinión</span>
-        <h2 class="voz-tit2"><span class="voz-hueco">Titular</span></h2>
-        <div class="voz-cuerpo"><p class="vacio"><span class="voz-hueco">Cuerpo del texto</span></p></div></article>
-      </div>
-    </aside>
-  </div>
-
-  <footer class="voz-pie">
-    <p><strong>La Voz de Iberia</strong> se publica los viernes. Lo que mandan las
-    delegaciones entra en el número siguiente.<br>
-    ¿Tenéis algo que contar? Escribid a la Secretaría o abrid una ficha en el portal.</p>
-  </footer>
-
+<div class="voz"><div class="voz-wrap" id="voz">
+  <p class="voz-cargando">Cargando el número…</p>
 </div></div>
+
+<script type="module">
+import { monta } from './js/voz.js';
+const raiz = document.getElementById('voz');
+try {
+  await monta(raiz);
+} catch (e) {
+  raiz.innerHTML = '<p class="voz-cargando">No se ha podido cargar el número. '
+    + 'Prueba a recargar la página.</p>';
+}
+</script>
 
 
 <footer>

@@ -17,6 +17,7 @@ cp js/*.js dist/js/                 # hace falta desde que existe OMI-Cuentas
 cp -r assets/banderas dist/assets/
 cp assets/emblema.svg dist/assets/  # las demás imágenes de assets/ no se usan
 cp datos/delegaciones.json dist/
+cp datos/voz.json dist/           # respaldo de js/voz.js si Firestore no contesta
 touch dist/.nojekyll
 
 echo "dist: $(find dist -type f | wc -l) archivos"
