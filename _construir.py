@@ -1632,6 +1632,18 @@ if (A) {
     try { perfil = (await F.getDoc(F.doc(db, 'usuarios', u.uid))).data(); }
     catch (e) { perfil = null; }
 
+    // Primera vez que entra la redacción: si la Secretaría registró este
+    // correo en `redactores`, la cuenta se pone el permiso sola. Lo decide el
+    // servidor; desde aquí solo se intenta. Así dar de alta a un redactor es
+    // crear la cuenta y nada más.
+    if (!perfil) {
+      try {
+        await F.setDoc(F.doc(db, 'usuarios', u.uid),
+                       { correo: u.email, redaccion: true, alta: F.serverTimestamp() });
+        perfil = (await F.getDoc(F.doc(db, 'usuarios', u.uid))).data();
+      } catch (e) { perfil = null; }
+    }
+
     if (!perfil || perfil.redaccion !== true) {
       cerrado.hidden = false;
       aviso(caja, 'Tu cuenta no tiene permiso de redacción.', 'mal');

@@ -52,17 +52,33 @@ service cloud.firestore {
              == request.auth.token.email;
     }
 
+    //  Lo mismo para la redacción, pero sin estado: el documento de
+    //  `redactores` lleva por nombre el correo autorizado. Así la Secretaría
+    //  solo tiene que crear la cuenta en Authentication; el permiso se pone
+    //  solo la primera vez que entra.
+    function invitadoRedaccion() {
+      return exists(/databases/$(database)/documents/redactores/$(request.auth.token.email));
+    }
+
     match /usuarios/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
 
       // Uno puede vincularse a sí mismo, y solo si la Secretaría lo invitó.
       allow create: if dentro()
                     && request.auth.uid == uid
-                    && request.resource.data.keys().hasOnly(['estado','correo','alta'])
-                    && request.resource.data.estado is string
-                    && request.resource.data.estado.size() <= 40
                     && request.resource.data.correo == request.auth.token.email
-                    && invitado(request.resource.data.estado);
+                    && (
+                      // delegación: pide un estado, y el correo debe coincidir
+                      (request.resource.data.keys().hasOnly(['estado','correo','alta'])
+                       && request.resource.data.estado is string
+                       && request.resource.data.estado.size() <= 40
+                       && invitado(request.resource.data.estado))
+                      ||
+                      // redacción: sin estado, y el correo debe estar en `redactores`
+                      (request.resource.data.keys().hasOnly(['correo','alta','redaccion'])
+                       && request.resource.data.redaccion == true
+                       && invitadoRedaccion())
+                    );
 
       // Una vez vinculada, la cuenta no cambia de estado desde la web.
       allow update, delete: if false;
@@ -77,6 +93,12 @@ service cloud.firestore {
     //  estos permisos.
     // ------------------------------------------------------------------
     match /invitaciones/{estado} {
+      allow read, write: if false;
+    }
+
+    //  Correos con permiso de redacción. Igual que `invitaciones`: ni se leen
+    //  ni se escriben desde la web, solo desde la consola.
+    match /redactores/{correo} {
       allow read, write: if false;
     }
 

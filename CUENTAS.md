@@ -176,33 +176,29 @@ una delegación: no representa a ningún estado y no tiene ficha que rellenar.
 **La contraseña la pones tú y no la ve nadie más, yo incluido.** Por eso la cuenta se
 crea en la consola y no por el portal.
 
-### 1. Crear la cuenta
-**Authentication › Users › Add user.** Correo y contraseña. Elige una contraseña larga
-que no uses en ningún otro sitio: esta cuenta puede cambiar lo que lee todo el mundo en
-el portal, así que es la más valiosa del sistema. Si alguna vez la escribes en un chat,
-en un correo o en un documento, ha dejado de servir: cámbiala.
+### 1. Registrar el correo autorizado (una sola vez)
+En **Firestore**, colección `redactores`, un documento **cuyo nombre sea el correo**
+—por ejemplo `omi.parlamento@gmail.com`— y sin ningún campo. Con eso basta.
 
-Copia el **UID** que aparece en la lista.
+Como `invitaciones`, esta colección **ni se lee ni se escribe desde la web**. Solo
+desde la consola.
 
-### 2. Confirmar el correo
-Las reglas exigen el correo confirmado. Entra una vez en `entrada.html` con esa cuenta:
-te mandará el enlace de confirmación.
+### 2. Crear la cuenta
+**Authentication › Users › Add user.** Correo y contraseña.
 
-### 3. Darle el permiso
-En **Firestore**, colección `usuarios`, documento con **ese UID**:
+Elige una contraseña larga que no uses en ningún otro sitio. Esta cuenta puede cambiar
+lo que lee todo el mundo en el portal, así que es la más valiosa del sistema. Si
+alguna vez la escribes en un chat, en un correo o en un documento, ha dejado de servir:
+cámbiala.
 
-| campo | tipo | valor |
-|---|---|---|
-| `correo` | string | el correo de la cuenta |
-| `redaccion` | boolean | `true` |
-| `firmado` | string | cómo aparece en la redacción, p. ej. `Secretaría de la OMI` |
+### 3. Entrar
+Esa cuenta entra en `entrada.html`, confirma el correo con el enlace que recibe, y abre
+**`redaccion.html`**. El permiso **se pone solo** en ese primer acceso, porque el correo
+estaba en `redactores`.
 
-Sin `estado`: no representa a ninguna micronación, así que no puede tocar la ficha de
-ninguna.
-
-**Esto solo se pone desde la consola.** El alta por la web admite únicamente `estado`,
-`correo` y `alta`, así que **nadie puede nombrarse redactor a sí mismo**, y una cuenta
-ya vinculada no puede modificarse desde el navegador.
+No hay que tocar la colección `usuarios` a mano. Y como el permiso lo concede el
+servidor comprobando `redactores`, **nadie puede nombrarse redactor a sí mismo** por
+mucho que reescriba la página en su navegador.
 
 ### 4. Publicar
 La página es **`redaccion.html`**. No está enlazada desde el portal a propósito: no
