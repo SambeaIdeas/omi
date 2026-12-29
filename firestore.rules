@@ -143,6 +143,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ------------------------------------------------------------------
+    //  config/{documento}  —  ajustes que la Secretaría cambia sin publicar
+    //
+    //  Aquí vive el nombre de la sala de reuniones. No se publica en el
+    //  portal a propósito: si estuviera en el HTML, cualquiera que abriera
+    //  la página podría entrar en una sesión del Parlamento. Solo lo leen
+    //  las delegaciones registradas y con el correo confirmado.
+    //
+    //  Guardar aquí también el dominio permite mudarse a otro servidor de
+    //  Jitsi sin tocar ni volver a publicar el portal.
+    // ------------------------------------------------------------------
+    match /config/{documento} {
+      allow read:  if registrado();
+      allow write: if false;      // solo desde la consola
+    }
+
     // Todo lo que no esté nombrado arriba, cerrado.
     match /{documento=**} {
       allow read, write: if false;

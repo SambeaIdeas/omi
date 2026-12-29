@@ -176,7 +176,7 @@ def shell(archivo, titulo, desc, cuerpo, portada=False, activo=None):
     <a href="cronica.html">Prensa</a>
     <span class="sp"></span>
     <div class="langs"><a href="#" class="on">ES</a><a href="#">PT</a><a href="#">CA</a><a href="#">GL</a><a href="#">EU</a></div>
-    <a href="entrada.html">Acceso de delegados</a>
+    <a href="reuniones.html">Reuniones</a> <a href="entrada.html">Acceso de delegados</a>
   </div>
 </div>
 
@@ -1427,6 +1427,181 @@ if (A) {
 </script>
 '''
 
+REUNIONES_CUERPO = '''
+<div class="cu cu-ancho">
+  <h2>Sala de reuniones</h2>
+  <p class="cu-sub">Aquí se celebran las sesiones del Parlamento y las reuniones
+  de la Secretaría. No hace falta instalar nada: funciona en el navegador.</p>
+
+  <div id="aviso" class="cu-aviso" hidden></div>
+
+  <!-- Mientras no haya entrado nadie -->
+  <div id="cerrado" class="cu-caja" hidden>
+    <h3 style="margin-top:0">La sala es solo para las delegaciones</h3>
+    <p class="cu-nota">El nombre de la sala no se publica. Si estuviera en esta
+    página, cualquiera podría entrar en una sesión del Parlamento, y por eso hay
+    que identificarse primero.</p>
+    <div class="cu-fila">
+      <a class="cu-bot" href="entrada.html">Entrar como delegación</a>
+      <a class="cu-enlace" href="registro.html">Dar de alta mi delegación</a>
+    </div>
+  </div>
+
+  <!-- Con la sesión iniciada -->
+  <div id="abierto" hidden>
+    <div class="cu-quien">
+      <div><span>Entrarás como</span><br><b id="nombre">—</b></div>
+      <div class="cu-fila" style="margin:0">
+        <button class="cu-bot" id="entrar" type="button">Entrar en la sala</button>
+        <button class="cu-bot cu-bot2" id="colgar" type="button" hidden>Salir de la sala</button>
+      </div>
+    </div>
+    <div id="marco" class="re-marco" hidden></div>
+  </div>
+
+  <h3 id="como">Cómo funciona</h3>
+  <ul class="cu-lista">
+    <li>Entras con el nombre de tu estado, no con el tuyo: en la sala aparecerás
+      como <strong>tu micronación</strong>.</li>
+    <li>El micrófono empieza <strong>cerrado</strong>. Lo abres cuando tengas la palabra.</li>
+    <li>La sala no graba nada. Si el Parlamento quiere acta, alguien la escribe.</li>
+    <li>Cabe toda la OMI a la vez, pero con diecisiete delegaciones conviene turnarse.</li>
+  </ul>
+
+  <p class="cu-nota">El servicio lo presta <a href="https://jitsi.org/">Jitsi</a>, que
+  es libre y gratuito. La OMI no aloja el servidor, así que si algún día esa instancia
+  falla, la Secretaría puede apuntar la sala a otra sin tocar el portal.</p>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano, estadoDe, vincula } from './js/omi-cuentas.js';
+
+const caja    = document.getElementById('aviso');
+const cerrado = document.getElementById('cerrado');
+const abierto = document.getElementById('abierto');
+const marco   = document.getElementById('marco');
+const btnEntrar = document.getElementById('entrar');
+const btnColgar = document.getElementById('colgar');
+
+let A = null, jitsi = null, sala = null, dominio = null, miEstado = null;
+
+try {
+  A = await arranca();
+} catch (e) {
+  cerrado.hidden = false;
+  aviso(caja, 'Las cuentas todavía no están configuradas, así que la sala no puede abrirse.', 'info');
+}
+
+if (A) {
+  const { auth, db, F } = A;
+
+  F.onAuthStateChanged(auth, async u => {
+    if (!u || !u.emailVerified) { cerrado.hidden = false; return; }
+
+    try {
+      miEstado = await estadoDe(u.uid) || await vincula(u);
+    } catch (e) { miEstado = null; }
+
+    if (!miEstado) {
+      cerrado.hidden = false;
+      aviso(caja, 'Tu cuenta no está asociada a ningún estado todavía, así que no '
+        + 'puede entrar en la sala. Escribe a la Secretaría.', 'mal');
+      return;
+    }
+
+    // El nombre de la sala vive en Firestore, no aquí: así solo lo conocen las
+    // delegaciones registradas, y cambiarlo no exige volver a publicar el portal.
+    let cfg = null;
+    try {
+      const d = await F.getDoc(F.doc(db, 'config', 'reunion'));
+      if (d.exists()) cfg = d.data();
+    } catch (e) { /* lo tratamos abajo */ }
+
+    if (!cfg || !cfg.sala) {
+      abierto.hidden = false;
+      document.getElementById('nombre').textContent = miEstado;
+      btnEntrar.disabled = true;
+      aviso(caja, 'La Secretaría no ha abierto ninguna sala todavía.', 'info');
+      return;
+    }
+
+    sala    = cfg.sala;
+    dominio = cfg.dominio || 'meet.jit.si';
+    document.getElementById('nombre').textContent = miEstado;
+    abierto.hidden = false;
+  });
+
+  btnEntrar.addEventListener('click', async () => {
+    btnEntrar.disabled = true;
+    btnEntrar.textContent = 'Abriendo…';
+    caja.hidden = true;
+    try {
+      await cargaJitsi(dominio);
+    } catch (e) {
+      btnEntrar.disabled = false;
+      btnEntrar.textContent = 'Entrar en la sala';
+      aviso(caja, 'No se ha podido contactar con ' + dominio + '. El servicio puede '
+        + 'estar caído; inténtalo en unos minutos. El portal está bien.', 'mal');
+      return;
+    }
+
+    marco.hidden = false;
+    jitsi = new window.JitsiMeetExternalAPI(dominio, {
+      roomName: sala,
+      parentNode: marco,
+      userInfo: { displayName: miEstado },
+      configOverwrite: {
+        startWithAudioMuted: true,      // nadie entra pisando a quien habla
+        startWithVideoMuted: false,
+        prejoinPageEnabled: true,
+        disableDeepLinking: true        // que no empuje a instalar la aplicación
+      },
+      interfaceConfigOverwrite: {
+        SHOW_JITSI_WATERMARK: false,
+        DEFAULT_BACKGROUND: '#1c1915'
+      }
+    });
+
+    jitsi.addListener('videoConferenceLeft', cerrar);
+    jitsi.addListener('readyToClose', cerrar);
+    btnEntrar.hidden = true;
+    btnColgar.hidden = false;
+  });
+
+  btnColgar.addEventListener('click', () => {
+    if (jitsi) jitsi.executeCommand('hangup');
+    cerrar();
+  });
+}
+
+function cerrar() {
+  if (jitsi) { jitsi.dispose(); jitsi = null; }
+  marco.hidden = true;
+  marco.innerHTML = '';
+  btnColgar.hidden = true;
+  btnEntrar.hidden = false;
+  btnEntrar.disabled = false;
+  btnEntrar.textContent = 'Entrar en la sala';
+}
+
+// Jitsi se carga solo cuando hace falta: si el servicio está caído, la página
+// sigue funcionando y lo dice, en vez de quedarse con un hueco en blanco.
+function cargaJitsi(dom) {
+  if (window.JitsiMeetExternalAPI) return Promise.resolve();
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = 'https://' + dom + '/external_api.js';
+    s.onload = () => window.JitsiMeetExternalAPI ? ok() : mal(new Error('sin API'));
+    s.onerror = () => mal(new Error('no carga'));
+    setTimeout(() => mal(new Error('tarda demasiado')), 15000);
+    document.head.appendChild(s);
+  });
+}
+
+window.addEventListener('beforeunload', () => { if (jitsi) jitsi.dispose(); });
+</script>
+'''
+
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
   'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, seis lenguas y un parlamento común desde 2025.', portada, True),
@@ -1448,6 +1623,9 @@ PAGINAS = [
  ('entrada.html','Acceso de delegaciones · Organización de Micronaciones Ibéricas',
   'Acceso para las delegaciones de los estados miembros de la OMI.',
   ENTRADA_CUERPO, False),
+ ('reuniones.html','Sala de reuniones · Organización de Micronaciones Ibéricas',
+  'Sala de videollamada del Parlamento y la Secretaría de la OMI.',
+  REUNIONES_CUERPO, False),
  ('registro.html','Dar de alta tu delegación · Organización de Micronaciones Ibéricas',
   'Alta de la cuenta de un estado miembro de la OMI.',
   REGISTRO_CUERPO, False),

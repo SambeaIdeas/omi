@@ -494,3 +494,14 @@ nav.bar a{white-space:nowrap}
 .cu-nota{font:400 13.5px/1.55 var(--sans);color:var(--body);
   border-left:3px solid var(--gold-soft);padding:2px 0 2px 13px;margin:0 0 20px}
 @media(max-width:640px){.cu-rej{grid-template-columns:1fr}}
+
+.cu-lista{margin:14px 0 0;padding:0 0 0 20px;font:400 15px/1.75 var(--sans);color:var(--body)}
+.cu-lista li{margin:0 0 7px}
+.cu-lista strong{color:var(--ink)}
+
+/* ------------------------------------------------- sala de reuniones */
+/* Jitsi mete un iframe que, sin altura explícita, colapsa a cero. */
+.re-marco{margin:22px 0 0;height:min(72vh,620px);min-height:380px;
+  border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--ink)}
+.re-marco iframe{display:block;width:100%;height:100%;border:0}
+@media (max-width:640px){ .re-marco{height:min(64vh,460px);min-height:300px} }
