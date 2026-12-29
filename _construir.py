@@ -24,7 +24,7 @@ MIEMBROS = [
  ('Gaztaño','Reino de Gaztaño','Gaztaño','País Vasco · Galicia · C. Valenciana','25-01-2025','2','Español, euskara','GA','#1f5e5a'),
  ('Guadalhorce','Guadalhorce','Guadalhorce','Andalucía · Málaga','03-09-2026','1','Guadalhorcense, español','GU','#9a6a12'),
  ('La Casa','La Casa','Madrid','Comunidad de Madrid','01-10-2026','1','Español','LC','#4a2a62'),
- ('La Cuadricueva','La Cuadricueva','Sin capital','País Vasco · Bizkaia','14-12-2026','0','Euskara, español','CU','#2a6342'),
+ ('La Cuadricueva','La Cuadricueva','Sin capital','País Vasco · Bizkaia','14-12-2026','2','Euskara, español','CU','#2a6342'),
  ('La Vall','Reino de La Vall y el Estado Libre del Llobregat','Anguilaria · Losas · Solana','C. Valenciana (Valencia y Alicante) · Barcelona · Comunidad de Madrid','10-08-2026','1','Castellano, valenciano','LV','#a04418'),
  ('Pilatia','Pilatia','Isla de Cabrera','Illes Balears','06-07-2025','1','Àrab, français, català','PI','#1a6e8c'),
  ('Sambea','Monarquía de Sambea','Sambeagrado','C. Valenciana · Valencia','17-10-2026','2','Español, esperanto','SA','#2d4a8a'),
@@ -122,7 +122,7 @@ DETALLE = {
  'Arjaña': dict(
      cargo='Aportó la Vicepresidencia de la OMI con <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026 hasta la última renovación de cargos.',
      fuente='la microwiki'),
- 'La Cuadricueva': dict(fuente='la delegación'),
+ 'La Cuadricueva': dict(jefe='Presidente Kantauri', fuente='la delegación'),
 }
 
 LETRAS = {15:'quince', 16:'dieciséis', 17:'diecisiete', 18:'dieciocho', 19:'diecinueve',
@@ -462,16 +462,39 @@ OTROS = [
  ('inspinardo','Rep. Democrática de Inspinardo',  'Candidato',             '03-09-2026', 'Inspinardo',             'Región de Murcia'),
 ]
 
-def fila_otro(f, nombre, estatuto, desde, capital, region):
+# Las cuatro naciones que forman los Estados Unidos de Iberia. No son miembros
+# sueltos de la OMI: concurren como una sola y por eso ocupan una sola fila en la
+# tabla de otros estatutos. Árax nunca mandó sus datos: se dice, no se inventan.
+CONSTITUYENTES = [
+ (None,        'Árax',                             '—',               '—',
+  'Áraxino',                   'Su delegación no ha mandado datos.'),
+ ('fuertonia', 'República de Fuertonia',           'Nuevo Alberche',  'C. de Madrid · Castilla y León (Ávila)',
+  'Español',                   'Candidata por derecho propio desde el 17-07-2026. Preside Gabi Barriuso.'),
+ ('puntoaural','Punto Aural',                      'Costà',           'Catalunya · Barcelona',
+  'Català, español, inglés',   'Miembro pleno del 09-08-2026 hasta integrarse en la unión.'),
+ ('alexland',  'República Democrática de Alexland','Alexland Centro', 'Catalunya · Tarragona',
+  'Español, català cooficial', 'Candidata por derecho propio desde el 26-07-2026.'),
+]
+
+
+def bandera_mini(f, nombre):
     if f:
-        band = (f'<img class="bandera mini" src="assets/banderas/{f}.webp" width="40" height="27" '
+        return (f'<img class="bandera mini" src="assets/banderas/{f}.webp" width="40" height="27" '
                 f'loading="lazy" decoding="async" alt="Bandera de {e(nombre)}">')
-    else:
-        band = '<span class="bandera mini sin" title="Sin bandera publicada">—</span>'
-    return (f'<tr><td class="cb">{band}</td><td><b>{e(nombre)}</b></td><td>{estatuto}</td>'
+    return '<span class="bandera mini sin" title="Sin bandera publicada">—</span>'
+
+
+def fila_otro(f, nombre, estatuto, desde, capital, region):
+    return (f'<tr><td class="cb">{bandera_mini(f, nombre)}</td><td><b>{e(nombre)}</b></td><td>{estatuto}</td>'
             f'<td>{e(desde)}</td><td>{e(capital)}</td><td>{e(region)}</td></tr>')
 
+
+def fila_constituyente(f, nombre, capital, territorio, lenguas, nota):
+    return (f'<tr><td class="cb">{bandera_mini(f, nombre)}</td><td><b>{e(nombre)}</b></td>'
+            f'<td>{e(capital)}</td><td>{e(territorio)}</td><td>{e(lenguas)}</td><td>{e(nota)}</td></tr>')
+
 filas_otros = '\n        '.join(fila_otro(*o) for o in OTROS)
+filas_constituyentes = '\n          '.join(fila_constituyente(*c) for c in CONSTITUYENTES)
 
 
 estados = banner('Directorio', 'Estados miembros',
@@ -501,13 +524,15 @@ estados = banner('Directorio', 'Estados miembros',
       </tbody>
     </table>
     </div>
-    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de cuatro estados que concurren como uno solo, y por eso figuran bajo una sola línea:</p>
-    <ul class="cu-lista" style="margin-top:12px">
-      <li><strong>Árax</strong> — lengua propia, el áraxino.</li>
-      <li><strong>Fuertonia</strong> — capital Nuevo Alberche; Madrid y Ávila; candidata desde el 17 de julio de 2026.</li>
-      <li><strong>Punto Aural</strong> — capital Costà; Barcelona; català, español e inglés. Fue miembro de pleno derecho desde el 9 de agosto de 2026 hasta integrarse en la unión.</li>
-      <li><strong>Alexland</strong> — capital Alexland Centro; Tarragona; candidata desde el 26 de julio de 2026.</li>
-    </ul>
+    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de cuatro naciones que concurren como una sola, y por eso ocupan una única línea en la tabla. Estas son sus fichas:</p>
+    <div class="scrollx" style="margin-top:12px">
+    <table class="tabla">
+      <thead><tr><th colspan="2">Nación constituyente</th><th>Capital</th><th>Territorio</th><th>Lenguas</th><th>Situación</th></tr></thead>
+      <tbody>
+        {filas_constituyentes}
+      </tbody>
+    </table>
+    </div>
     <p style="margin-top:14px;font-size:14.5px;color:var(--body)">Ninguno tiene diputados acreditados mientras dura la candidatura. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día y el Parlamento no lo ha fijado. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
     <p class="apunte" id="creditos" style="margin-top:22px">Las banderas las aportan las propias delegaciones. Las de <strong>Ikerlàndia</strong>, <strong>Urilandia</strong> y <strong>Santo Granate</strong> proceden de la <a href="https://es.micronations.wiki/wiki/Organizaci%C3%B3n_de_Micronaciones_Ib%C3%A9ricas" rel="noopener">microwiki de micronaciones</a> y se reutilizan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener">CC BY-SA 4.0</a>. Si una delegación prefiere que se retire la suya o enviar otra versión, basta con decirlo.</p>
   </div>
@@ -584,7 +609,7 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
       </tbody>
     </table>
     </div>
-    <p style="margin-top:16px;font-size:14.5px;color:var(--body)">La Cuadricueva y Urilandia no han designado diputado todavía; ambas figuran con cero escaños.</p>
+    <p style="margin-top:16px;font-size:14.5px;color:var(--body)">Urilandia no ha designado diputado todavía y figura con cero escaños.</p>
   </div>
 </section>
 
@@ -716,7 +741,7 @@ historia = banner('Anales', 'Historia de la OMI',
 # ================================================================ CRÓNICA
 NOTICIAS = [
  ('14 de diciembre de 2026','Adhesión','Cuadricueva ingresa como decimoséptimo estado miembro',
-  'El Parlamento ratifica la adhesión del estado vizcaíno, que eleva a tres la representación vasca de la OMI. Cuadricueva todavía no ha designado diputado.'),
+  'El Parlamento ratifica la adhesión del estado vizcaíno, que eleva a tres la representación vasca de la OMI y acredita dos diputados.'),
  ('12 de diciembre de 2026','Candidaturas','Los Estados Unidos de Iberia formalizan su candidatura',
   'La unión de Árax, Fuertonia, Punto Aural y Alexland presenta su solicitud de ingreso con capital en Lux, en la Comunidad de Madrid.'),
  ('8 de diciembre de 2026','Presidencia','Declaración al cierre del segundo año de la refundación',
