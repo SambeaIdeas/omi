@@ -46,12 +46,19 @@ function hueco(texto, etiqueta) {
   return t ? esc(t) : '<span class="voz-hueco">' + esc(etiqueta) + '</span>';
 }
 
+// Se aplica SOBRE TEXTO YA ESCAPADO: esc() ha neutralizado cualquier etiqueta,
+// asi que las unicas que salen son las que ponemos aqui. El periodico se publica
+// desde un formulario web; admitir HTML crudo seria un agujero.
+function realce(t) {
+  return t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
 function parrafos(lista, etiqueta) {
   const l = (lista || []).map(p => (p || '').trim()).filter(Boolean);
   if (!l.length) {
     return '<p class="vacio"><span class="voz-hueco">' + esc(etiqueta) + '</span></p>';
   }
-  return l.map(p => '<p>' + esc(p) + '</p>').join('\n        ');
+  return l.map(p => '<p>' + realce(esc(p)) + '</p>').join('\n        ');
 }
 
 function pieza(d, clase, titClase, etiq) {

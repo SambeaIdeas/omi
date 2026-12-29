@@ -68,67 +68,80 @@
     }
   },
   "numero": 1,
-  "fecha": "",
+  "fecha": "Viernes, 1 de enero de 2027",
   "lema": "Periódico de la Organización de Micronaciones Ibéricas",
   "portada": {
-    "antetitulo": "",
-    "titular": "",
-    "entradilla": "",
-    "firma": "",
-    "lugar": "",
+    "antetitulo": "Los tres oficios cambian de manos",
+    "titular": "Miguel Soriano vuelve a presidir la OMI",
+    "entradilla": "La Unión Carpetana recupera la Presidencia; Cilsur pasa a la Vicepresidencia y Gaztaño asume la Secretaría del Parlamento. Los tres estados que ocupan hoy los oficios son también tres de los que más tiempo llevan en la organización.",
+    "firma": "Redacción",
+    "lugar": "MC-Ciudad de Cilsur",
     "cuerpo": [
-      "",
-      ""
+      "El Parlamento de la Organización de Micronaciones Ibéricas ha renovado sus tres oficios. Preside **Miguel Soriano**, de la Unión Carpetana, que ya reactivó la organización en julio de 2025 y que vuelve al cargo después de pasar por la Secretaría. Es su segundo mandato presidencial.",
+      "La Vicepresidencia la ocupa **César Sacristán**, de Cilsur, cofundador de la OMI y primer miembro del Parlamento que llegó a ejercer dos mandatos como presidente. La Secretaría del Parlamento pasa a **Alejandro I de Arramendi**, rey de Gaztaño, el otro estado fundador, que presidió la organización en 2025.",
+      "Es la primera vez que los tres oficios recaen a la vez en tres delegaciones distintas con mandato presidencial previo. Entre los tres suman la práctica totalidad de la historia ejecutiva de la OMI desde la refundación del 2 de julio de 2025.",
+      "La fecha exacta del relevo no consta todavía en las actas publicadas. Esta redacción la incorporará en cuanto la Secretaría la haga pública."
     ]
   },
   "secundarias": [
     {
-      "seccion": "",
-      "titular": "",
-      "entradilla": "",
-      "firma": "",
+      "seccion": "Ampliación",
+      "titular": "Seis estados han ingresado desde octubre",
+      "entradilla": "La OMI cierra el año con dieciocho miembros y veintiocho escaños acreditados, el mayor número desde su fundación.",
+      "firma": "Redacción",
       "cuerpo": [
-        ""
+        "Desde el 1 de octubre han entrado en la organización **La Casa** (1 de octubre), **Sambea** (17 de octubre), **Urilandia** (24 de octubre), **Ikerlàndia** (31 de octubre), **La Cuadricueva** (14 de diciembre) y **Santo Granate** (20 de diciembre).",
+        "El crecimiento ha movido el mapa hacia el este y el centro: Ikerlàndia reivindica Barcelona, Santo Granate y el Reino Templario comparten Castellón, y Urilandia se suma a La Casa, la Unión Carpetana y Zavidia en la Comunidad de Madrid, que es ya la región más representada del Parlamento.",
+        "Urilandia y La Cuadricueva no han designado diputado todavía y figuran con cero escaños. El resto de los ingresos acreditan entre uno y dos."
       ]
     },
     {
-      "seccion": "",
-      "titular": "",
-      "entradilla": "",
-      "firma": "",
+      "seccion": "Candidaturas",
+      "titular": "Los Estados Unidos de Iberia concurren ya como cuatro",
+      "entradilla": "Punto Aural deja la condición de miembro de pleno derecho para integrarse en la unión, cuya entrada está prevista para finales de enero.",
+      "firma": "Redacción",
       "cuerpo": [
-        ""
+        "La candidatura de los **Estados Unidos de Iberia**, formalizada el 12 de diciembre con capital en Lux, agrupa ahora a cuatro estados: Árax, Fuertonia, Punto Aural y Alexland. Punto Aural era miembro de pleno derecho desde el 9 de agosto y ha renunciado a su escaño para concurrir dentro de la unión.",
+        "La nueva bandera de los Estados Unidos de Iberia recoge el cambio: la anterior llevaba tres estrellas y la actual lleva cuatro, una por estado.",
+        "La entrada está prevista para finales de enero de 2027. Las delegaciones no coinciden en el día y el Parlamento no lo ha fijado."
       ]
     }
   ],
   "columna": {
     "seccion": "Opinión",
-    "titular": "",
-    "firma": "",
+    "titular": "Dieciocho fichas y ocho silencios",
+    "firma": "La Redacción",
     "cuerpo": [
-      ""
+      "Este periódico nace con un portal detrás que dice, de cada estado miembro, su capital, su territorio, sus lenguas y sus diputados. Parece poca cosa. No lo es: hasta hace unos meses esos datos vivían repartidos entre una microwiki desactualizada y la memoria de quienes llevan tiempo en la organización.",
+      "Ocho delegaciones no han enviado todavía sus datos. Sus fichas se rellenan con lo que dice la microwiki, que a veces se contradice consigo misma y que en algún punto da por presidente a quien ya no lo es. La norma del portal es clara: lo que manda una delegación pesa más que lo que diga cualquier otra fuente. Pero esa norma solo sirve si la delegación habla.",
+      "Un estado que no corrige su ficha deja que lo describan otros. Es un modo de estar en la OMI, pero no el mejor."
     ]
   },
   "breves": [
     {
-      "titular": "",
-      "texto": ""
+      "titular": "Antiska vuelve a la condición de candidata",
+      "texto": "Figura de nuevo en la tabla de candidaturas, con fecha de afiliación del 22 de enero de 2026. Con su salida y la de Punto Aural, el emblema de la OMI pasa de veinte estrellas a dieciocho."
     },
     {
-      "titular": "",
-      "texto": ""
+      "titular": "El portal abre con cuentas para las delegaciones",
+      "texto": "Cada estado puede acceder con su propia cuenta y corregir su ficha. Hay además una sala de reuniones cuyo nombre solo ven las delegaciones registradas."
     },
     {
-      "titular": "",
-      "texto": ""
+      "titular": "Seis lenguas peninsulares",
+      "texto": "Español, português, català, valencià, galego y euskara tienen rango oficial o cooficial en algún miembro. El català lo sostiene Pilatia; el valencià, La Vall; el galego, Cilsur."
     }
   ],
   "recuadro": {
-    "titulo": "El Parlamento esta semana",
+    "titulo": "La OMI al cierre de 2026",
     "lineas": [
-      "",
-      "",
-      ""
+      "18 estados miembros · 28 escaños acreditados",
+      "Presidencia: Miguel Soriano (Unión Carpetana)",
+      "Vicepresidencia: César Sacristán (Cilsur)",
+      "Secretaría: Alejandro I de Arramendi (Gaztaño)",
+      "Candidatos: EEUU de Iberia, Antiska, Ideal e Inspinardo",
+      "Observador: Imbrasia · Asociado de facto: Karnia-Rutenia",
+      "Sede: MC-Ciudad de Cilsur"
     ]
-  }
+  },
+  "firmado": "Redacción de La Voz de Iberia · Secretaría de la OMI"
 }
