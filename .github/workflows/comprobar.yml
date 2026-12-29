@@ -1,0 +1,42 @@
+# El portal lo publica Netlify, no este flujo.
+#
+# Esto solo comprueba que lo que hay en main se construye y no tiene nada roto.
+# Vale la pena aunque no publique: avisa de un enlace muerto o un escaño
+# descuadrado en cuanto se sube, y no cuando alguien lo encuentra en el sitio.
+
+name: Comprobar el sitio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generar las páginas
+        run: python3 _construir.py
+
+      - name: Comprobar que no hay nada roto
+        run: python3 _comprobar.py
+
+      # Lo mismo que hará Netlify. Si esto falla, su construcción también.
+      - name: Reunir lo que se publica
+        run: sh _reunir.sh
+
+      - name: Avisar si lo generado no coincide con lo subido
+        run: |
+          if ! git diff --quiet -- '*.html'; then
+            echo "::warning::Las páginas subidas no coinciden con lo que genera _construir.py."
+            git diff --stat -- '*.html'
+          fi
