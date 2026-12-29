@@ -1,0 +1,10 @@
+# Netlify construye el portal igual que GitHub Pages: mismos guiones, mismo
+# dist. Así los dos sirven lo mismo y no se separan con el tiempo.
+#
+# _comprobar.py va dentro del comando a propósito: si algún enlace o escaño
+# queda roto, la construcción falla y Netlify NO publica. Es preferible que no
+# salga nada antes que publicar el portal con enlaces muertos.
+
+[build]
+  command = "python3 _construir.py && python3 _comprobar.py && sh _reunir.sh"
+  publish = "dist"

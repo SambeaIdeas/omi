@@ -29,18 +29,9 @@ jobs:
       - name: Comprobar que no hay nada roto
         run: python3 _comprobar.py
 
+      # El mismo script que usa Netlify, para que los dos sitios sean idénticos.
       - name: Reunir lo que se publica
-        run: |
-          mkdir -p dist/assets
-          cp *.html dist/
-          cp -r css dist/
-          # js/ hace falta desde que existe OMI-Cuentas; _defs.html no se publica.
-          mkdir -p dist/js
-          cp js/*.js dist/js/
-          cp -r assets/banderas dist/assets/
-          cp assets/emblema.svg dist/assets/
-          cp datos/delegaciones.json dist/
-          touch dist/.nojekyll
+        run: sh _reunir.sh
 
       - uses: actions/upload-pages-artifact@v3
         with:
