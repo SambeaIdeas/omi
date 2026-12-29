@@ -466,6 +466,16 @@ nav.bar a{white-space:nowrap}
 .cu-campo input:focus,.cu-campo textarea:focus,.cu-campo select:focus{outline:2px solid var(--gold-soft);
   outline-offset:1px;border-color:var(--gold)}
 .cu-campo small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--body);margin:5px 0 0}
+/* El ojo de mostrar la contraseña. El envoltorio lo pone el JavaScript al
+   cargar; sin él, el campo se ve igual que antes y sigue funcionando. */
+.cu-clave{position:relative;display:block}
+.cu-clave input{padding-right:46px}
+.cu-ojo{position:absolute;top:50%;right:5px;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+  padding:0;background:none;border:0;border-radius:4px;cursor:pointer;color:var(--body)}
+.cu-ojo:hover{color:var(--ink);background:var(--parch)}
+.cu-ojo:focus-visible{outline:2px solid var(--gold-soft);outline-offset:1px}
+.cu-ojo svg{width:18px;height:18px;display:block}
 .cu-bot{font:600 12px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;
   background:var(--crimson);color:#fff;border:0;border-radius:4px;padding:13px 22px;
   cursor:pointer}

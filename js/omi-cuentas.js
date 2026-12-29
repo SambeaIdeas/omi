@@ -111,3 +111,73 @@ export async function guardaFicha(estado, datos) {
   limpio.actualizado = F.serverTimestamp();
   await F.setDoc(F.doc(db, 'fichas', estado), limpio, { merge: false });
 }
+
+
+// ----------------------------------------------------------------------
+//  El ojo de «mostrar la contraseña»
+//
+//  Se engancha al importar el módulo, no dentro de arranca(), por dos
+//  razones: si Firebase falla el formulario sigue siendo usable, y así
+//  ninguna página nueva se queda sin ojo porque a nadie se le ocurrió
+//  llamarlo. Todas las páginas de cuentas importan este módulo.
+// ----------------------------------------------------------------------
+const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M1.8 12S5.5 5.2 12 5.2 22.2 12 22.2 12 18.5 18.8 12 18.8 1.8 12 1.8 12Z"/>'
+  + '<circle cx="12" cy="12" r="3.1"/></svg>';
+
+const OJO_TACHADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M9.9 5.5A8.6 8.6 0 0 1 12 5.2c6.5 0 10.2 6.8 10.2 6.8a17 17 0 0 1-3 3.9"/>'
+  + '<path d="M6.3 7.3A17 17 0 0 0 1.8 12S5.5 18.8 12 18.8c1.7 0 3.2-.5 4.5-1.1"/>'
+  + '<path d="M10.1 10.2a3.1 3.1 0 0 0 4.2 4.3"/><path d="M3 3l18 18"/></svg>';
+
+export function ponOjos(raiz) {
+  const donde = raiz || document;
+  for (const campo of donde.querySelectorAll('input[type="password"]')) {
+    if (campo.dataset.ojo) continue;
+    campo.dataset.ojo = '1';
+
+    const caja = document.createElement('div');
+    caja.className = 'cu-clave';
+    campo.parentNode.insertBefore(caja, campo);
+    caja.appendChild(campo);
+
+    const bot = document.createElement('button');
+    bot.type = 'button';              // si no, envía el formulario
+    bot.className = 'cu-ojo';
+    bot.innerHTML = OJO;
+    bot.setAttribute('aria-label', 'Mostrar la contraseña');
+    bot.setAttribute('aria-pressed', 'false');
+
+    bot.addEventListener('click', () => {
+      const visible = campo.type === 'text';
+      campo.type = visible ? 'password' : 'text';
+      bot.innerHTML = visible ? OJO : OJO_TACHADO;
+      bot.setAttribute('aria-pressed', String(!visible));
+      bot.setAttribute('aria-label', visible ? 'Mostrar la contraseña' : 'Ocultar la contraseña');
+      campo.focus();
+    });
+
+    caja.appendChild(bot);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => ponOjos());
+} else {
+  ponOjos();
+}
+
+
+// Cambiar la contraseña sin salir de la página. Firebase exige un acceso
+// reciente para esto, así que primero se vuelve a autenticar con la actual:
+// de paso, impide que alguien cambie la contraseña en una sesión abierta y
+// olvidada en un ordenador ajeno.
+export async function cambiaClave(auth, F, actual, nueva) {
+  const u = auth.currentUser;
+  if (!u) throw new Error('sin-sesion');
+  const cred = F.EmailAuthProvider.credential(u.email, actual);
+  await F.reauthenticateWithCredential(u, cred);
+  await F.updatePassword(u, nueva);
+}

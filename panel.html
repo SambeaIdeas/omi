@@ -148,6 +148,29 @@
 
   <div id="aviso" class="cu-aviso" hidden></div>
 
+  <form id="formclave" class="cu-caja" hidden>
+    <h3>Cambiar la contraseña</h3>
+    <p class="cu-nota">Pedimos la actual para asegurarnos de que eres tú y no alguien
+    que ha encontrado tu sesión abierta.</p>
+    <div class="cu-campo">
+      <label for="actual">Contraseña actual</label>
+      <input id="actual" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="cu-campo">
+      <label for="nueva">Contraseña nueva</label>
+      <input id="nueva" type="password" autocomplete="new-password" required minlength="8">
+      <small>Mínimo ocho caracteres.</small>
+    </div>
+    <div class="cu-campo">
+      <label for="nueva2">Repite la nueva</label>
+      <input id="nueva2" type="password" autocomplete="new-password" required>
+    </div>
+    <div class="cu-fila">
+      <button class="cu-bot" id="guardaclave" type="submit">Cambiar la contraseña</button>
+      <button class="cu-enlace" id="porcorreo" type="button">Prefiero recibir un enlace por correo</button>
+    </div>
+  </form>
+
   <form id="ficha" class="cu-caja" hidden>
     <div class="cu-rej" id="campos"></div>
     <div class="cu-grupo">
@@ -163,7 +186,7 @@
 
 <script type="module">
 import { arranca, aviso, enCastellano, estadoDe, vincula, estadoPedido,
-         leeFicha, guardaFicha, CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
+         leeFicha, guardaFicha, cambiaClave, CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
 
 const caja = document.getElementById('aviso');
 let A = null;
@@ -247,11 +270,52 @@ if (A) {
       await F.signOut(auth); location.replace('entrada.html');
     });
 
-    document.getElementById('clave').addEventListener('click', async () => {
+    // Cambiar la contraseña aquí mismo. Antes solo se mandaba un enlace por
+    // correo; ahora el correo es la alternativa, no el único camino.
+    const form  = document.getElementById('formclave');
+    const ficha = document.getElementById('ficha');
+
+    document.getElementById('clave').addEventListener('click', () => {
+      form.hidden = !form.hidden;
+      if (!form.hidden) {
+        ficha.hidden = true;
+        document.getElementById('actual').focus();
+      } else {
+        ficha.hidden = false;
+      }
+    });
+
+    document.getElementById('porcorreo').addEventListener('click', async () => {
       try {
         await F.sendPasswordResetEmail(auth, u.email);
         aviso(caja, 'Te hemos enviado un enlace a ' + u.email + ' para poner una contraseña nueva.', 'bien');
       } catch (e) { aviso(caja, enCastellano(e), 'mal'); }
+    });
+
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const actual = document.getElementById('actual').value;
+      const nueva  = document.getElementById('nueva').value;
+      const nueva2 = document.getElementById('nueva2').value;
+
+      if (nueva !== nueva2)  { aviso(caja, 'Las dos contraseñas nuevas no coinciden.', 'mal'); return; }
+      if (nueva.length < 8)  { aviso(caja, 'La contraseña necesita al menos ocho caracteres.', 'mal'); return; }
+      if (nueva === actual)  { aviso(caja, 'La contraseña nueva es la misma que la de ahora.', 'mal'); return; }
+
+      const b = document.getElementById('guardaclave');
+      b.disabled = true;
+      b.textContent = 'Cambiando…';
+      try {
+        await cambiaClave(auth, F, actual, nueva);
+        form.reset();
+        form.hidden = true;
+        ficha.hidden = false;
+        aviso(caja, 'Contraseña cambiada. La próxima vez entra con la nueva.', 'bien');
+      } catch (e) {
+        aviso(caja, enCastellano(e), 'mal');
+      }
+      b.disabled = false;
+      b.textContent = 'Cambiar la contraseña';
     });
   });
 }
