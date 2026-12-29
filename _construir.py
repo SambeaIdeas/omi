@@ -149,6 +149,7 @@ BANDERAS = {
     'Pilatia':'pilatia', 'Punto Aural':'puntoaural', 'Sambea':'sambea', 'Santander':'santander',
     'Reino Templario':'templario', 'Unión Carpetana':'carpetana', 'Valoria':'valoria',
     'Zavidia':'zavidia', 'La Casa':'lacasa',
+    'Ikerlàndia':'ikerlandia', 'Urilandia':'urilandia', 'Santo Granate':'santo-granate',
 }
 
 def escudo(ini, color, cls='escudo', nombre=None, ruta='assets/banderas'):
@@ -508,6 +509,7 @@ estados = banner('Directorio', 'Estados miembros',
       <li><strong>Alexland</strong> — capital Alexland Centro; Tarragona; candidata desde el 26 de julio de 2026.</li>
     </ul>
     <p style="margin-top:14px;font-size:14.5px;color:var(--body)">Ninguno tiene diputados acreditados mientras dura la candidatura. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día y el Parlamento no lo ha fijado. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
+    <p class="apunte" id="creditos" style="margin-top:22px">Las banderas las aportan las propias delegaciones. Las de <strong>Ikerlàndia</strong>, <strong>Urilandia</strong> y <strong>Santo Granate</strong> proceden de la <a href="https://es.micronations.wiki/wiki/Organizaci%C3%B3n_de_Micronaciones_Ib%C3%A9ricas" rel="noopener">microwiki de micronaciones</a> y se reutilizan bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener">CC BY-SA 4.0</a>. Si una delegación prefiere que se retire la suya o enviar otra versión, basta con decirlo.</p>
   </div>
 </section>
 
