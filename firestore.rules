@@ -169,10 +169,12 @@ service cloud.firestore {
     //  voz/{documento}  —  La Voz de Iberia
     //
     //  El periódico lo lee cualquiera: es público y para eso está. Escribirlo
-    //  solo puede quien tenga `redaccion: true` en su ficha de usuario, y eso
-    //  únicamente lo pone la Secretaría desde la consola: el alta por la web
-    //  solo admite los campos estado, correo y alta, así que nadie puede
-    //  nombrarse redactor a sí mismo.
+    //  solo puede quien tenga `redaccion: true` en su ficha de usuario.
+    //
+    //  Ese permiso se concede al entrar, pero solo si el correo está en
+    //  `redactores`, que la Secretaría llena desde la consola y que no se lee
+    //  ni se escribe desde la web. Y una vez puesta, la ficha de usuario no
+    //  se puede modificar. Así que nadie puede nombrarse redactor a sí mismo.
     // ------------------------------------------------------------------
     function redactor() {
       return registrado()
