@@ -563,7 +563,7 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
         <dt>Presidente</dt><dd>Miguel Soriano · U. Carpetana</dd>
         <dt>Vicepresidente</dt><dd>César Sacristán · Cilsur</dd>
         <dt>Secretario</dt><dd>Alejandro I de Arramendi · Gaztaño</dd>
-        <dt>Delegaciones</dt><dd>17</dd>
+        <dt>Delegaciones</dt><dd>{len(MIEMBROS)}</dd>
         <dt>Escaños acreditados</dt><dd>{total_dip}</dd>
         <dt>Sede</dt><dd>MC-Ciudad de Cilsur</dd>
       </dl>

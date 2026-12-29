@@ -103,6 +103,17 @@ def main():
                 fallos.append('la lista de lenguas nombra a quien ya no es miembro: '
                               + ', '.join(fuera))
 
+        # El recuento de delegaciones del lateral del Parlamento iba a mano y se
+        # quedó en 17 con 18 miembros. Lo cazó el parte nocturno, no nosotros:
+        # la lección es que todo número escrito a mano acaba mintiendo.
+        parl = pathlib.Path('parlamento.html').read_text(encoding='utf-8')
+        m = re.search(r'<dt>Delegaciones</dt><dd>(\d+)</dd>', parl)
+        if not m:
+            fallos.append('no encuentro el recuento de delegaciones en parlamento.html')
+        elif int(m.group(1)) != len(socios):
+            fallos.append(f'delegaciones: el Parlamento dice {m.group(1)} '
+                          f'y hay {len(socios)} fichas')
+
     if suma_fichas != tabla:
         fallos.append(f'escaños: las fichas suman {suma_fichas} y el Parlamento {tabla}')
 
