@@ -302,6 +302,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <li><strong>Português</strong> — oficial en Valoria</li>
         <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska</li>
         <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
+        <li><strong>Búlgaro</strong> y <strong>japonés</strong> — cooficiales en Cilsur</li>
         <li><strong>Euskara</strong> — oficial en Gaztaño y Cuadricueva</li>
         <li><strong>Esperanto</strong> — oficial en Sambea y Arjaña</li>
         <li><strong>Toki pona</strong> — oficial en Arjaña</li>
