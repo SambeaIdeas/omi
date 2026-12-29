@@ -366,3 +366,84 @@ nav.bar a{white-space:nowrap}
 .epag-lista li{color:var(--body);font-size:14.5px;line-height:1.9;break-inside:avoid}
 .epag-lista strong{color:var(--ink);font-weight:500}
 @media(max-width:600px){.epag-lista{columns:1}}
+
+/* ---------------------------------------------------------------- *
+ *  La Voz de Iberia — periódico                                     *
+ * ---------------------------------------------------------------- */
+.voz{background:var(--ivory);padding:0 0 64px}
+.voz-wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* Cabecera */
+.voz-cab{text-align:center;padding:30px 0 0}
+.voz-orla{font:600 11px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.voz-nombre{font:400 clamp(44px,9vw,104px)/.9 var(--serif);letter-spacing:-.015em;
+  color:var(--ink);margin:0;text-transform:uppercase}
+.voz-nombre em{font-style:italic;text-transform:none;letter-spacing:-.02em}
+.voz-lema{font:italic 400 15px/1.4 var(--serif);color:var(--body);margin:10px 0 0}
+.voz-filete{border:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);
+  height:4px;margin:18px 0 0}
+.voz-data{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+  font:600 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--body);padding:9px 2px}
+.voz-data b{color:var(--crimson);font-weight:700}
+.voz-filete2{border:0;border-top:1px solid var(--ink);margin:0 0 26px}
+
+/* Rejilla */
+.voz-rej{display:grid;grid-template-columns:2.1fr 1fr;gap:0 30px;align-items:start}
+.voz-main{border-right:1px solid var(--line);padding-right:30px}
+.voz-lat{display:flex;flex-direction:column;gap:26px}
+
+/* Piezas */
+.voz-sec{font:700 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--crimson);display:block;margin:0 0 9px}
+.voz-ante{font:italic 400 16px/1.3 var(--serif);color:var(--gold);margin:0 0 4px}
+.voz-tit{font:400 clamp(30px,4.6vw,52px)/1.04 var(--serif);color:var(--ink);
+  margin:0 0 12px;letter-spacing:-.01em}
+.voz-tit2{font:400 clamp(22px,3vw,30px)/1.1 var(--serif);color:var(--ink);margin:0 0 9px}
+.voz-tit3{font:600 17px/1.22 var(--serif);color:var(--ink);margin:0 0 5px}
+.voz-entra{font:400 18px/1.5 var(--serif);color:var(--body);margin:0 0 14px;
+  padding-bottom:14px;border-bottom:1px solid var(--line)}
+.voz-firma{font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--body);margin:0 0 14px}
+.voz-firma span{color:var(--crimson)}
+.voz-cuerpo{font:400 16.5px/1.62 var(--serif);color:var(--ink)}
+.voz-cuerpo p{margin:0 0 13px;text-align:justify;hyphens:auto}
+.voz-cuerpo p:first-child::first-letter{float:left;font-size:60px;line-height:.82;
+  padding:4px 9px 0 0;color:var(--crimson)}
+.voz-col2 .voz-cuerpo{column-count:2;column-gap:28px;column-rule:1px solid var(--line)}
+.voz-pieza{border-top:1px solid var(--ink);padding-top:18px;margin-top:26px}
+
+/* Lateral */
+.voz-caja{border:1px solid var(--ink);padding:16px 17px;background:var(--parch)}
+.voz-caja h3{font:700 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink);margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--gold-soft)}
+.voz-caja li{font:400 15px/1.45 var(--serif);color:var(--ink);padding:7px 0;
+  border-bottom:1px dotted var(--line);list-style:none}
+.voz-caja li:last-child{border:0;padding-bottom:0}
+.voz-breve{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.voz-breve:last-child{border:0;margin:0;padding:0}
+.voz-breve p{font:400 14.5px/1.5 var(--serif);color:var(--body);margin:0}
+.voz-op{border:3px double var(--ink);padding:18px}
+.voz-op .voz-cuerpo p{font-style:italic}
+.voz-op .voz-cuerpo p:first-child::first-letter{font-size:1em;float:none;padding:0;
+  color:inherit}
+
+/* Huecos sin rellenar */
+.voz-hueco{display:block;border:1px dashed var(--gold);background:#fffdf6;
+  color:var(--gold);font:600 10.5px/1.5 var(--sans);letter-spacing:.1em;
+  text-transform:uppercase;padding:9px 11px;border-radius:3px}
+.voz-cuerpo .voz-hueco{font-style:normal;margin:0 0 10px}
+.voz-cuerpo p.vacio::first-letter{float:none;font-size:inherit;padding:0;color:inherit;line-height:inherit}
+
+/* Pie del periódico */
+/* El sitio pinta todo <footer> oscuro; este va dentro del periódico. */
+.voz-pie{background:transparent;border-top:3px solid var(--ink);margin-top:40px;
+  padding:16px 0 0;font:400 13px/1.6 var(--serif);color:var(--body);text-align:center}
+
+@media(max-width:860px){
+  .voz-rej{grid-template-columns:1fr;gap:30px}
+  .voz-main{border-right:0;padding-right:0}
+  .voz-col2 .voz-cuerpo{column-count:1}
+  .voz-cuerpo p{text-align:left}
+}

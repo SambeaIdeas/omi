@@ -9,7 +9,7 @@ DEFS = open('js/_defs.html', encoding='utf-8').read()
 REPO_GITHUB = 'SambeaIdeas/omi'   # cambiar aquí si el repositorio se llama de otro modo
 
 NAV = [('index.html','Portada'), ('la-omi.html','La OMI'), ('estados.html','Estados miembros'),
-       ('parlamento.html','Parlamento'), ('cronica.html','Crónica'), ('historia.html','Historia'),
+       ('parlamento.html','Parlamento'), ('cronica.html','Crónica'), ('voz.html','La Voz'), ('historia.html','Historia'),
        ('adhesion.html','Adhesión')]
 
 # ---------------------------------------------------------------- datos
@@ -171,7 +171,7 @@ def shell(archivo, titulo, desc, cuerpo, portada=False, activo=None):
 {DEFS}
 <div class="ribbon">
   <div class="wrap">
-    <a href="#">Diario Oficial</a>
+    <a href="voz.html">La Voz de Iberia</a>
     <a href="parlamento.html#actas">Actas del Parlamento</a>
     <a href="cronica.html">Prensa</a>
     <span class="sp"></span>
@@ -980,6 +980,118 @@ gracias_ficha = banner('Ficha recibida', 'Gracias',
   </section>"""
 
 # ================================================================ escritura
+# ---- La Voz de Iberia: el contenido vive en datos/voz.json ----------
+RUTA_VOZ = pathlib.Path(__file__).parent / 'datos' / 'voz.json'
+VOZ = {}
+if RUTA_VOZ.exists():
+    VOZ = {k: v for k, v in json.loads(RUTA_VOZ.read_text(encoding='utf-8')).items()
+           if not k.startswith('_')}
+
+def _h(valor, etiqueta):
+    """Texto escapado, o un hueco marcado si la delegación aún no lo ha escrito."""
+    valor = (valor or '').strip()
+    if valor:
+        return e(valor)
+    return '<span class="voz-hueco">' + e(etiqueta) + '</span>'
+
+def _parrafos(lista, etiqueta):
+    lista = [p.strip() for p in (lista or []) if p and p.strip()]
+    if not lista:
+        return '<p class="vacio"><span class="voz-hueco">' + e(etiqueta) + '</span></p>'
+    return '\n        '.join('<p>' + e(p) + '</p>' for p in lista)
+
+def _pieza(d, clase, tit_clase, etiq):
+    partes = []
+    if d.get('seccion') or etiq:
+        partes.append('<span class="voz-sec">' + e(d.get('seccion') or etiq) + '</span>')
+    if 'antetitulo' in d:
+        a = (d.get('antetitulo') or '').strip()
+        if a:
+            partes.append('<p class="voz-ante">' + e(a) + '</p>')
+    partes.append('<h2 class="' + tit_clase + '">' + _h(d.get('titular'), 'Titular') + '</h2>')
+    if 'entradilla' in d:
+        ent = (d.get('entradilla') or '').strip()
+        if ent:
+            partes.append('<p class="voz-entra">' + e(ent) + '</p>')
+    f = (d.get('firma') or '').strip()
+    lu = (d.get('lugar') or '').strip()
+    if f or lu:
+        partes.append('<p class="voz-firma"><span>' + e(f or 'Sin firmar') + '</span>'
+                      + (' · ' + e(lu) if lu else '') + '</p>')
+    partes.append('<div class="voz-cuerpo">' + _parrafos(d.get('cuerpo'), 'Cuerpo del texto') + '</div>')
+    return '<article class="' + clase + '">' + '\n        '.join(partes) + '</article>'
+
+_vp = VOZ.get('portada', {})
+_vsec = VOZ.get('secundarias', [])
+_vcol = VOZ.get('columna', {})
+_vbre = VOZ.get('breves', [])
+_vrec = VOZ.get('recuadro', {})
+
+_breves_html = '\n          '.join(
+    '<div class="voz-breve"><h3 class="voz-tit3">' + _h(b.get('titular'), 'Breve')
+    + '</h3><p>' + ((e(b['texto'].strip())) if (b.get('texto') or '').strip()
+                    else '<span class="voz-hueco">Texto del breve</span>') + '</p></div>'
+    for b in _vbre) or '<p><span class="voz-hueco">Sin breves</span></p>'
+
+_rec_html = '\n            '.join(
+    '<li>' + (e(l.strip()) if l and l.strip()
+              else '<span class="voz-hueco">Línea pendiente</span>') + '</li>'
+    for l in _vrec.get('lineas', [])) or '<li><span class="voz-hueco">Sin contenido</span></li>'
+
+_sec_html = '\n      '.join(
+    _pieza(s, 'voz-pieza voz-col2', 'voz-tit2', 'Actualidad') for s in _vsec)
+
+VOZ_CUERPO = '''
+<div class="voz"><div class="voz-wrap">
+
+  <header class="voz-cab">
+    <p class="voz-orla">Órgano de prensa · Organización de Micronaciones Ibéricas</p>
+    <h1 class="voz-nombre">La <em>Voz</em> de Iberia</h1>
+    <p class="voz-lema">''' + e(VOZ.get('lema', '')) + '''</p>
+    <hr class="voz-filete">
+    <div class="voz-data">
+      <span>Número ''' + e(str(VOZ.get('numero', 1))) + '''</span>
+      <span><b>''' + (e(VOZ['fecha'].strip()) if (VOZ.get('fecha') or '').strip()
+                      else 'Sin fechar') + '''</b></span>
+      <span>Edición de los viernes</span>
+    </div>
+    <hr class="voz-filete2">
+  </header>
+
+  <div class="voz-rej">
+    <main class="voz-main">
+      ''' + _pieza(_vp, 'voz-col2', 'voz-tit', 'En portada') + '''
+      ''' + _sec_html + '''
+    </main>
+
+    <aside class="voz-lat">
+      <div class="voz-caja">
+        <h3>''' + e(_vrec.get('titulo') or 'El Parlamento esta semana') + '''</h3>
+        <ul>
+            ''' + _rec_html + '''
+        </ul>
+      </div>
+
+      <div>
+        <span class="voz-sec">Breves</span>
+          ''' + _breves_html + '''
+      </div>
+
+      <div class="voz-op">
+        ''' + _pieza(_vcol, '', 'voz-tit2', 'Opinión') + '''
+      </div>
+    </aside>
+  </div>
+
+  <footer class="voz-pie">
+    <p><strong>La Voz de Iberia</strong> se publica los viernes. Lo que mandan las
+    delegaciones entra en el número siguiente.<br>
+    ¿Tenéis algo que contar? Escribid a la Secretaría o abrid una ficha en el portal.</p>
+  </footer>
+
+</div></div>
+'''
+
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
   'Portal oficial de la Organización de Micronaciones Ibéricas: diecisiete estados, cinco lenguas y un parlamento común desde 2025.', portada, True),
@@ -995,6 +1107,9 @@ PAGINAS = [
   'Historia de la Organización de Micronaciones Ibéricas desde la Unión Ibérica de 2007 hasta hoy.', historia, False),
  ('adhesion.html','Adhesión · Organización de Micronaciones Ibéricas',
   'Cómo adherirse a la Organización de Micronaciones Ibéricas: requisitos, proceso y estatutos de observador y asociado.', adhesion, False),
+ ('voz.html','La Voz de Iberia · Periódico de la OMI',
+  'Periódico de la Organización de Micronaciones Ibéricas. Se publica los viernes.',
+  VOZ_CUERPO, False),
  ('ficha.html','Completar la ficha de un estado · Organización de Micronaciones Ibéricas',
   'Formulario para que las delegaciones de los estados miembros completen o corrijan los datos de su ficha en el portal de la OMI.', ficha_form, False),
 ]

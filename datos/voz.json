@@ -1,0 +1,134 @@
+{
+  "_comentario": "La Voz de Iberia. Rellena este archivo y la página se rehace sola. Un campo vacío ('') sale marcado en el periódico como hueco pendiente, así que puedes llenarlo poco a poco. En _ejemplo tienes un número entero de muestra: copia su forma.",
+  "_ejemplo": {
+    "numero": 1,
+    "fecha": "Viernes, 2 de enero de 2027",
+    "lema": "Periódico de la Organización de Micronaciones Ibéricas",
+    "portada": {
+      "antetitulo": "Nueve delegaciones han respondido",
+      "titular": "La OMI estrena portal con las fichas de sus diecisiete estados",
+      "entradilla": "El sitio recoge por primera vez el territorio, las lenguas y los diputados de cada miembro, y se actualizará todos los viernes con lo que manden las delegaciones.",
+      "firma": "Redacción",
+      "lugar": "MC-Ciudad de Cilsur",
+      "cuerpo": [
+        "La Organización de Micronaciones Ibéricas publica desde hoy un portal con la ficha de cada uno de sus diecisiete estados miembros, el reparto de los veinticuatro escaños del Parlamento y la crónica de sus dos años de existencia.",
+        "Nueve delegaciones han enviado ya sus datos y han corregido de paso varios errores que arrastraba la microwiki. Arjaña figuraba en Aragón cuando está en Murcia; Cilsur constaba como República Federal cuando se llama Federación.",
+        "Las ocho delegaciones que faltan pueden mandar su ficha en cualquier momento: el portal se rehace solo con cada envío."
+      ]
+    },
+    "secundarias": [
+      {
+        "seccion": "Parlamento",
+        "titular": "Segovia, reivindicada por dos miembros a la vez",
+        "entradilla": "Cilsur y la Unión Carpetana reclaman la provincia donde está la sede.",
+        "firma": "Redacción",
+        "cuerpo": [
+          "Las dos delegaciones lo han confirmado por escrito y por separado. El asunto llega al Parlamento sin propuesta previa."
+        ]
+      },
+      {
+        "seccion": "Lenguas",
+        "titular": "La organización llega a dieciséis lenguas oficiales",
+        "entradilla": "El japonés y el caló entran de la mano de Cilsur y Arjaña.",
+        "firma": "Redacción",
+        "cuerpo": [
+          "Al castellano y al portugués se suman ya catorce lenguas más, entre ellas tres construidas por los propios estados."
+        ]
+      }
+    ],
+    "columna": {
+      "seccion": "Opinión",
+      "titular": "Lo que una ficha dice de un Estado",
+      "firma": "Un diputado",
+      "cuerpo": [
+        "Rellenar una ficha parece trámite. No lo es: es la primera vez que la OMI se mira entera y por escrito."
+      ]
+    },
+    "breves": [
+      {
+        "titular": "Vall-Sereny se disuelve",
+        "texto": "Deja de figurar en el registro de estados."
+      },
+      {
+        "titular": "Alexland, tercera parte de Iberia",
+        "texto": "Solo falta Árax por responder."
+      },
+      {
+        "titular": "Guadalhorce reclama en Perú",
+        "texto": "Es el primer miembro con territorio fuera de Europa."
+      }
+    ],
+    "recuadro": {
+      "titulo": "El Parlamento esta semana",
+      "lineas": [
+        "24 escaños · 17 estados",
+        "Preside Cilsur",
+        "Secretaría: Miguel Soriano"
+      ]
+    }
+  },
+  "numero": 1,
+  "fecha": "",
+  "lema": "Periódico de la Organización de Micronaciones Ibéricas",
+  "portada": {
+    "antetitulo": "",
+    "titular": "",
+    "entradilla": "",
+    "firma": "",
+    "lugar": "",
+    "cuerpo": [
+      "",
+      ""
+    ]
+  },
+  "secundarias": [
+    {
+      "seccion": "",
+      "titular": "",
+      "entradilla": "",
+      "firma": "",
+      "cuerpo": [
+        ""
+      ]
+    },
+    {
+      "seccion": "",
+      "titular": "",
+      "entradilla": "",
+      "firma": "",
+      "cuerpo": [
+        ""
+      ]
+    }
+  ],
+  "columna": {
+    "seccion": "Opinión",
+    "titular": "",
+    "firma": "",
+    "cuerpo": [
+      ""
+    ]
+  },
+  "breves": [
+    {
+      "titular": "",
+      "texto": ""
+    },
+    {
+      "titular": "",
+      "texto": ""
+    },
+    {
+      "titular": "",
+      "texto": ""
+    }
+  ],
+  "recuadro": {
+    "titulo": "El Parlamento esta semana",
+    "lineas": [
+      "",
+      "",
+      ""
+    ]
+  }
+}
