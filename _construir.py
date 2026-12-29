@@ -371,18 +371,30 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
       <ul>
         <li><strong>Español</strong> — lengua de trabajo mayoritaria del Parlamento</li>
         <li><strong>Português</strong> — oficial en Valoria</li>
-        <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska</li>
+        <li><strong>Català / valencià</strong> — oficial en Punto Aural, La Vall y Pilatia; cooficial en Antiska y La Vall</li>
         <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
-        <li><strong>Búlgaro</strong> y <strong>japonés</strong> — cooficiales en Cilsur</li>
-        <li><strong>Euskara</strong> — oficial en Gaztaño y Cuadricueva</li>
-        <li><strong>Esperanto</strong> — oficial en Sambea y Arjaña</li>
-        <li><strong>Toki pona</strong> — oficial en Arjaña</li>
-        <li><strong>Caló</strong> — oficial en Arjaña, en una sola provincia</li>
-        <li><strong>Carpetano</strong> y <strong>cosladino</strong> — oficiales en la Unión Carpetana</li>
-        <li><strong>Guadalhorcense</strong> — oficial en Guadalhorce</li>
-        <li><strong>Francés</strong>, <strong>inglés</strong> y <strong>alemán</strong> — oficiales en Guadalhorce</li>
+        <li><strong>Euskara</strong> — oficial en Gaztaño y La Cuadricueva</li>
       </ul>
-      <p>Varios estados emplean además otras lenguas en su administración interna, entre ellas el esperanto en Sambea, el neerlandés en Zavidia y el búlgaro en Cilsur.</p>
+
+      <h3 id="otras-lenguas">Otras lenguas de los estados miembros</h3>
+      <p>Varios estados dan rango oficial o cooficial a lenguas que <strong>no son de la
+      península y no lo son de la OMI</strong>. Rigen puertas adentro de cada estado y no se
+      emplean en el Parlamento ni en los documentos de la organización.</p>
+      <ul>
+        <li><strong>Alemán</strong> — Guadalhorce</li>
+        <li><strong>Árabe</strong> — Pilatia</li>
+        <li><strong>Búlgaro</strong> y <strong>japonés</strong> — cooficiales en Cilsur</li>
+        <li><strong>Carpetano</strong> y <strong>cosladino</strong> — Unión Carpetana</li>
+        <li><strong>Esperanto</strong> — Sambea y Arjaña</li>
+        <li><strong>Francés</strong> — Guadalhorce y Pilatia</li>
+        <li><strong>Guadalhorcense</strong> — Guadalhorce</li>
+        <li><strong>Inglés</strong> — Guadalhorce, Punto Aural y Santander</li>
+        <li><strong>Latín</strong> — Santander</li>
+        <li><strong>Neerlandés</strong> — Zavidia</li>
+        <li><strong>Toki pona</strong> — Arjaña</li>
+      </ul>
+      <p>Caso aparte es el <strong>caló</strong>, lengua de la península hablada en Arjaña,
+      oficial allí en una sola provincia. No figura entre las cinco de la OMI.</p>
     </div>
 
     <aside class="lateral">
