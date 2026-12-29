@@ -102,12 +102,18 @@ DETALLE = {
      web='https://sambea.netlify.app', fuente='la delegación'),
  'Cilsur': dict(
      moneda='Euro', fundacion='7 de octubre de 2022', habitantes='51',
-     cargo='Aporta la Presidencia de la OMI: <strong>César Sacristán</strong>, presidente desde el 18 de febrero de 2026, en su segundo mandato.',
+     cargo='Aporta la Vicepresidencia de la OMI: <strong>César Sacristán</strong>, vicepresidente, tras dos mandatos como presidente.',
      fuente='la microwiki'),
- 'Gaztaño': dict(jefe='Rey Alejandro I de Arramendi', fuente='la delegación'),
+ 'Gaztaño': dict(
+     jefe='Rey Alejandro I de Arramendi',
+     cargo='Aporta la Secretaría del Parlamento: <strong>Alejandro I de Arramendi</strong>.',
+     fuente='la delegación'),
+ 'Unión Carpetana': dict(
+     cargo='Aporta la Presidencia de la OMI: <strong>Miguel Soriano</strong>, presidente.',
+     fuente='la delegación'),
  'La Vall': dict(diputado='Eiden I de La Vall', fuente='la delegación'),
  'Arjaña': dict(
-     cargo='Aporta la Vicepresidencia de la OMI: <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026.',
+     cargo='Aportó la Vicepresidencia de la OMI con <strong>Marcos Postigo Sánchez</strong>, vicepresidente desde el 1 de agosto de 2026 hasta la última renovación de cargos.',
      fuente='la microwiki'),
  'La Cuadricueva': dict(fuente='la delegación'),
 }
@@ -124,8 +130,7 @@ BANDERAS = {
     'Doán':'doan', 'Gaztaño':'gaztano', 'Guadalhorce':'guadalhorce', 'La Vall':'lavall',
     'Pilatia':'pilatia', 'Punto Aural':'puntoaural', 'Sambea':'sambea', 'Santander':'santander',
     'Reino Templario':'templario', 'Unión Carpetana':'carpetana', 'Valoria':'valoria',
-    'Zavidia':'zavidia',
-    # La Casa todavía no tiene bandera publicada en la microwiki
+    'Zavidia':'zavidia', 'La Casa':'lacasa',
 }
 
 def escudo(ini, color, cls='escudo', nombre=None, ruta='assets/banderas'):
@@ -273,15 +278,15 @@ portada = f'''<div class="lede">
       <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los diecisiete estados.</p>
     </div>
     <div class="insts">
-      <div class="inst"><span class="sc">Presidencia</span><h3>César Sacristán</h3>
-        <p class="who">Cilsur · desde febrero de 2026</p>
+      <div class="inst"><span class="sc">Presidencia</span><h3>Miguel Soriano</h3>
+        <p class="who">Unión Carpetana</p>
+        <p>Reactivó la organización en julio de 2025 y vuelve a la Presidencia tras pasar por la Secretaría del Parlamento.</p></div>
+      <div class="inst"><span class="sc">Vicepresidencia</span><h3>César Sacristán</h3>
+        <p class="who">Cilsur</p>
         <p>Cofundador de la OMI y primer miembro del Parlamento en ejercer dos mandatos presidenciales.</p></div>
-      <div class="inst"><span class="sc">Vicepresidencia</span><h3>Marcos Postigo</h3>
-        <p class="who">Arjaña · desde agosto de 2026</p>
-        <p>Diputado por Arjaña, enclave aragonés de la OMI en la provincia de Huesca.</p></div>
-      <div class="inst"><span class="sc">Secretaría del Parlamento</span><h3>Miguel Soriano</h3>
-        <p class="who">Unión Carpetana · desde julio de 2026</p>
-        <p>Reactivó la organización en julio de 2025 y presidió la OMI entre 2025 y 2026.</p></div>
+      <div class="inst"><span class="sc">Secretaría del Parlamento</span><h3>Alejandro I de Arramendi</h3>
+        <p class="who">Gaztaño</p>
+        <p>Rey de Gaztaño, estado cofundador, y presidente de la OMI en 2025.</p></div>
     </div>
     <p style="text-align:center;margin-top:34px">
       <a class="btn line" href="parlamento.html">Conocer el Parlamento</a></p>
@@ -320,8 +325,8 @@ portada = f'''<div class="lede">
         <h3>Los Estados Unidos de Iberia piden la adhesión</h3>
         <p>La unión de Árax, Fuertonia y Alexland presenta candidatura formal con capital en Lux.</p></a>
       <a class="art" href="cronica.html"><p class="when">8 de diciembre de 2026</p>
-        <h3>El Presidente comparece ante el Parlamento</h3>
-        <p>César Sacristán cierra el segundo año desde la refundación con un balance de estabilidad institucional.</p></a>
+        <h3>Nueva Presidencia del Parlamento</h3>
+        <p>Miguel Soriano vuelve a presidir la OMI; César Sacristán pasa a la Vicepresidencia y Alejandro I de Arramendi a la Secretaría.</p></a>
     </div>
   </div>
 </section>
@@ -522,14 +527,14 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
       <p>La sede está en MC-Ciudad de Cilsur. Durante la presidencia de Alejandro de Arramendi se construyó la sede parlamentaria en Minecraft.</p>
 
       <h3 id="presidencia">La Presidencia</h3>
-      <p>Elegida por el Parlamento. <strong>César Sacristán</strong> es el primer miembro en ejercer dos mandatos presidenciales, el actual desde el 18 de febrero de 2026.</p>
+      <p>Elegida por el Parlamento. La preside <strong>Miguel Soriano</strong>, de la Unión Carpetana, que ya reactivó la organización en julio de 2025 y vuelve al cargo tras pasar por la Secretaría. <strong>César Sacristán</strong>, cofundador y primer miembro en ejercer dos mandatos presidenciales, ocupa ahora la Vicepresidencia.</p>
     </div>
     <aside class="lateral">
       <h4>Composición actual</h4>
       <dl>
-        <dt>Presidente</dt><dd>César Sacristán · Cilsur</dd>
-        <dt>Vicepresidente</dt><dd>Marcos Postigo · Arjaña</dd>
-        <dt>Secretario</dt><dd>Miguel Soriano · U. Carpetana</dd>
+        <dt>Presidente</dt><dd>Miguel Soriano · U. Carpetana</dd>
+        <dt>Vicepresidente</dt><dd>César Sacristán · Cilsur</dd>
+        <dt>Secretario</dt><dd>Alejandro I de Arramendi · Gaztaño</dd>
         <dt>Delegaciones</dt><dd>17</dd>
         <dt>Escaños acreditados</dt><dd>{total_dip}</dd>
         <dt>Sede</dt><dd>MC-Ciudad de Cilsur</dd>
@@ -569,7 +574,8 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
         <tr><td class="num">2</td><td><b>Alejandro de Arramendi</b></td><td>Gaztaño</td><td>P. Nacional Conservador</td><td>07-07-2025 — 26-10-2025</td></tr>
         <tr><td class="num">3</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td>Izquierda Unida Alcalaína</td><td>26-10-2025 — 18-02-2026</td></tr>
         <tr><td class="num">—</td><td>Alejandro de Arramendi <em>(interino)</em></td><td>Gaztaño</td><td>P. de la Izquierda</td><td>06-12-2025 — 18-02-2026</td></tr>
-        <tr><td class="num">4</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>Nuevo Camino</td><td class="hoy">18-02-2026 — en ejercicio</td></tr>
+        <tr><td class="num">4</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>Nuevo Camino</td><td>18-02-2026 — 2026</td></tr>
+        <tr><td class="num">5</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td>—</td><td class="hoy">fecha por confirmar — en ejercicio</td></tr>
       </tbody>
     </table>
     </div>
@@ -581,7 +587,8 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
       <tbody>
         <tr><td class="num">1</td><td><b>Miguel Soriano</b></td><td>Alcalá / U. Carpetana</td><td>30-07-2025 — 26-10-2025</td></tr>
         <tr><td class="num">2</td><td><b>Alejandro de Arramendi</b></td><td>Gaztaño</td><td>26-10-2025 — 29-07-2026</td></tr>
-        <tr><td class="num">3</td><td><b>Marcos Postigo Sánchez</b></td><td>Arjaña</td><td class="hoy">01-08-2026 — en ejercicio</td></tr>
+        <tr><td class="num">3</td><td><b>Marcos Postigo Sánchez</b></td><td>Arjaña</td><td>01-08-2026 — 2026</td></tr>
+        <tr><td class="num">4</td><td><b>César Sacristán</b></td><td>Cilsur</td><td class="hoy">fecha por confirmar — en ejercicio</td></tr>
       </tbody>
     </table>
     </div>
@@ -595,7 +602,8 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
         <tr><td class="num">2</td><td><b>César Sacristán</b></td><td>Cilsur</td><td>07-07-2025 — 18-02-2026</td></tr>
         <tr><td class="num">3</td><td><b>Alexandru Tatomir</b></td><td>Unión Carpetana</td><td>18-02-2026 — 08-06-2026</td></tr>
         <tr><td class="num">4</td><td><b>Marcos Postigo Sánchez</b></td><td>Arjaña</td><td>08-06-2026 — 08-07-2026</td></tr>
-        <tr><td class="num">5</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td class="hoy">08-07-2026 — en ejercicio</td></tr>
+        <tr><td class="num">5</td><td><b>Miguel Soriano</b></td><td>Unión Carpetana</td><td>08-07-2026 — 2026</td></tr>
+        <tr><td class="num">6</td><td><b>Alejandro I de Arramendi</b></td><td>Gaztaño</td><td class="hoy">fecha por confirmar — en ejercicio</td></tr>
       </tbody>
     </table>
     </div>
@@ -667,7 +675,7 @@ historia = banner('Anales', 'Historia de la OMI',
       <h4>Hitos</h4>
       <dl>
         <dt>Fundaciones</dt><dd>2</dd>
-        <dt>Presidencias</dt><dd>4 mandatos · 3 personas</dd>
+        <dt>Presidencias</dt><dd>5 mandatos · 3 personas</dd>
         <dt>Secretarías</dt><dd>5 mandatos</dd>
         <dt>Estados fundadores</dt><dd>Cilsur, Boronia, Gaztaño</dd>
         <dt>Fundadores vigentes</dt><dd>Cilsur y Gaztaño</dd>
