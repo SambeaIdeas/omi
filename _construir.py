@@ -1372,6 +1372,7 @@ PANEL_CUERPO = '''
 <script type="module">
 import { arranca, aviso, enCastellano, estadoDe, vincula, estadoPedido,
          leeFicha, guardaFicha, cambiaClave, convoca, leeReuniones, retiraReunion,
+         soySecretaria,
          CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
 
 const caja = document.getElementById('aviso');
@@ -1548,6 +1549,20 @@ if (A) {
     }
 
     muestra('ficha');
+
+    //  La puerta de la Secretaría, solo para quien la pueda abrir. A las demás
+    //  delegaciones no se les enseña: una puerta que no abre solo genera
+    //  preguntas. Y quien se la invente escribiendo la dirección se encuentra
+    //  la página cerrada igual, porque el permiso lo decide el servidor.
+    try {
+      if (await soySecretaria()) {
+        const puerta = document.createElement('a');
+        puerta.className = 'cu-bot cu-bot2';
+        puerta.href = 'secretaria.html';
+        puerta.textContent = 'Secretaría';
+        document.querySelector('#quien .cu-fila').prepend(puerta);
+      }
+    } catch (e) { /* si no se puede saber, no se enseña y ya está */ }
 
     document.getElementById('ficha').addEventListener('submit', async ev => {
       ev.preventDefault();
