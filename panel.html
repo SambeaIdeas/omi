@@ -162,8 +162,8 @@
 </div>
 
 <script type="module">
-import { arranca, aviso, enCastellano, estadoDe, leeFicha, guardaFicha,
-         CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
+import { arranca, aviso, enCastellano, estadoDe, vincula, estadoPedido,
+         leeFicha, guardaFicha, CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
 
 const caja = document.getElementById('aviso');
 let A = null;
@@ -183,11 +183,20 @@ if (A) {
     let estado;
     try {
       estado = await estadoDe(u.uid);
+      // Primer acceso: ahora el correo ya está confirmado, así que se puede
+      // intentar la vinculación que el registro no podía hacer.
+      if (!estado) estado = await vincula(u);
     } catch (e) {
       aviso(caja, enCastellano(e), 'mal'); return;
     }
     if (!estado) {
-      aviso(caja, 'Tu cuenta existe pero no está asociada a ningún estado. Avisa a la Secretaría.', 'mal');
+      const pedido = estadoPedido(u);
+      aviso(caja, pedido
+        ? 'Tu cuenta está creada y pediste representar a ' + pedido + ', pero '
+          + u.email + ' no es el correo que la Secretaría tiene registrado para ese '
+          + 'estado. Escribe a la Secretaría para que lo revise.'
+        : 'Tu cuenta existe pero no está asociada a ningún estado. Avisa a la Secretaría.',
+        'mal');
       return;
     }
 

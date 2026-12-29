@@ -1277,28 +1277,17 @@ if (A) {
     btn.textContent = 'Creando…';
     try {
       const cred = await F.createUserWithEmailAndPassword(auth, correo, clave);
+
+      // El estado que pide queda en el perfil. Es solo la solicitud: el permiso
+      // lo da la invitación, y se comprueba en el primer acceso, cuando el
+      // correo ya está confirmado (las reglas lo exigen).
+      await F.updateProfile(cred.user, { displayName: estado });
       await F.sendEmailVerification(cred.user);
-
-      // La vinculación con el estado solo cuaja si la Secretaría registró
-      // este correo para él. Lo decide el servidor, no esta página.
-      let vinculada = false;
-      try {
-        await F.setDoc(F.doc(db, 'usuarios', cred.user.uid),
-                       { estado: estado, correo: correo, alta: F.serverTimestamp() });
-        vinculada = true;
-      } catch (e) { /* sin invitación: queda pendiente de la Secretaría */ }
-
       await F.signOut(auth);
       form.reset();
 
-      if (vinculada) {
-        aviso(caja, 'Cuenta creada para ' + estado + '. Te hemos mandado un correo de '
-          + 'confirmación a ' + correo + ': ábrelo y ya puedes entrar.', 'bien');
-      } else {
-        aviso(caja, 'Cuenta creada y correo de confirmación enviado, pero ' + correo
-          + ' no es el que la Secretaría tiene registrado para ' + estado + '. '
-          + 'La cuenta queda sin acceso hasta que la Secretaría lo revise.', 'info');
-      }
+      aviso(caja, 'Cuenta creada para ' + estado + '. Te hemos mandado un correo a '
+        + correo + ': ábrelo para confirmarlo y después entra con tu contraseña.', 'bien');
     } catch (e) {
       const c = (e && e.code) || '';
       aviso(caja, c.includes('email-already-in-use')
@@ -1342,8 +1331,8 @@ PANEL_CUERPO = '''
 </div>
 
 <script type="module">
-import { arranca, aviso, enCastellano, estadoDe, leeFicha, guardaFicha,
-         CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
+import { arranca, aviso, enCastellano, estadoDe, vincula, estadoPedido,
+         leeFicha, guardaFicha, CAMPOS, RESERVADOS } from './js/omi-cuentas.js';
 
 const caja = document.getElementById('aviso');
 let A = null;
@@ -1363,11 +1352,20 @@ if (A) {
     let estado;
     try {
       estado = await estadoDe(u.uid);
+      // Primer acceso: ahora el correo ya está confirmado, así que se puede
+      // intentar la vinculación que el registro no podía hacer.
+      if (!estado) estado = await vincula(u);
     } catch (e) {
       aviso(caja, enCastellano(e), 'mal'); return;
     }
     if (!estado) {
-      aviso(caja, 'Tu cuenta existe pero no está asociada a ningún estado. Avisa a la Secretaría.', 'mal');
+      const pedido = estadoPedido(u);
+      aviso(caja, pedido
+        ? 'Tu cuenta está creada y pediste representar a ' + pedido + ', pero '
+          + u.email + ' no es el correo que la Secretaría tiene registrado para ese '
+          + 'estado. Escribe a la Secretaría para que lo revise.'
+        : 'Tu cuenta existe pero no está asociada a ningún estado. Avisa a la Secretaría.',
+        'mal');
       return;
     }
 

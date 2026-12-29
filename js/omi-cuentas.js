@@ -77,6 +77,26 @@ export async function estadoDe(uid) {
   return d.exists() ? (d.data().estado || null) : null;
 }
 
+// Vincula la cuenta con el estado que pidió al registrarse. Solo cuaja si la
+// Secretaría registró este correo para ese estado: lo decide el servidor.
+// Se hace en el PRIMER ACCESO, no al registrarse: las reglas exigen el correo
+// confirmado, y al crear la cuenta todavía no lo está.
+export async function vincula(usuario) {
+  const estado = (usuario.displayName || '').trim();
+  if (!estado) return null;
+  try {
+    await F.setDoc(F.doc(db, 'usuarios', usuario.uid),
+                   { estado: estado, correo: usuario.email, alta: F.serverTimestamp() });
+    return estado;
+  } catch (e) {
+    return null;           // sin invitación: queda pendiente de la Secretaría
+  }
+}
+
+export function estadoPedido(usuario) {
+  return (usuario && usuario.displayName || '').trim() || null;
+}
+
 export async function leeFicha(estado) {
   const d = await F.getDoc(F.doc(db, 'fichas', estado));
   return d.exists() ? d.data() : {};
