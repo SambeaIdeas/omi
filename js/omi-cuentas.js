@@ -181,3 +181,64 @@ export async function cambiaClave(auth, F, actual, nueva) {
   await F.reauthenticateWithCredential(u, cred);
   await F.updatePassword(u, nueva);
 }
+
+
+// ----------------------------------------------------------------------
+//  La Secretaría
+//
+//  No hay manera de preguntar «¿soy administrador?»: la colección que lo
+//  dice está cerrada a la web a propósito, para que un administrador no
+//  pueda nombrar a otro. Así que el permiso se comprueba intentándolo y
+//  contesta el servidor, que es quien manda. Si alguien reescribe esta
+//  página en su navegador para saltarse la comprobación, lo único que
+//  consigue es ver un formulario que no le va a funcionar.
+// ----------------------------------------------------------------------
+export async function soySecretaria() {
+  try {
+    await F.getDocs(F.query(F.collection(db, 'invitaciones'), F.limit(1)));
+    return true;
+  } catch (e) {
+    if ((e && e.code) === 'permission-denied') return false;
+    throw e;
+  }
+}
+
+export async function leeInvitaciones() {
+  const r = await F.getDocs(F.collection(db, 'invitaciones'));
+  const m = new Map();
+  r.forEach(d => m.set(d.id, (d.data() || {}).correo || ''));
+  return m;
+}
+
+// Qué cuentas hay vinculadas, por estado. `usuarios` lleva el uid por nombre,
+// así que hay que mirar dentro para saber de qué estado es cada una.
+export async function leeAltas() {
+  const r = await F.getDocs(F.collection(db, 'usuarios'));
+  const m = new Map();
+  r.forEach(d => {
+    const v = d.data() || {};
+    if (v.estado) m.set(v.estado, v.correo || '');
+  });
+  return m;
+}
+
+export async function leeFichasPuestas() {
+  const r = await F.getDocs(F.collection(db, 'fichas'));
+  const s = new Set();
+  r.forEach(d => s.add(d.id));
+  return s;
+}
+
+export async function altaInvitacion(estado, correo) {
+  await F.setDoc(F.doc(db, 'invitaciones', estado), {
+    correo: correo.trim().toLowerCase(),
+    alta: F.serverTimestamp(),
+    por: auth.currentUser ? auth.currentUser.email : '',
+  });
+}
+
+// Para corregir un correo mal escrito. No desvincula a quien ya tenga cuenta:
+// `usuarios` no se puede modificar ni borrar desde la web.
+export async function bajaInvitacion(estado) {
+  await F.deleteDoc(F.doc(db, 'invitaciones', estado));
+}

@@ -1854,6 +1854,210 @@ function carga(d) {
 </script>
 '''
 
+SECRETARIA_CUERPO = '''
+<div class="cu cu-ancho">
+  <h2>Secretaría</h2>
+  <p class="cu-sub">Lo que la Secretaría necesita a mano, y el alta de las
+  delegaciones. Esta página no aparece en el menú: se llega por su dirección.</p>
+
+  <div id="aviso" class="cu-aviso" hidden></div>
+
+  <div id="cerrado" class="cu-caja" hidden>
+    <h3>Esta página no es para tu cuenta</h3>
+    <p class="cu-nota">Solo la abre quien esté dado de alta como Secretaría. Si crees
+    que deberías estarlo, díselo a quien administre el portal.</p>
+    <div class="cu-fila"><a class="cu-enlace" href="panel.html">Ir a la ficha de mi estado</a></div>
+  </div>
+
+  <div id="obra" hidden>
+    <div class="cu-quien">
+      <div><span>Secretaría</span><br><b id="quiensoy">—</b></div>
+      <div class="cu-fila" style="margin:0">
+        <a class="cu-bot cu-bot2" href="panel.html">Mi ficha</a>
+        <button class="cu-bot cu-bot2" id="salir" type="button">Salir</button>
+      </div>
+    </div>
+
+    <div class="cu-caja">
+      <h3>Atajos</h3>
+      <ul class="cu-lista">
+        <li><a href="redaccion.html">Redacción de La Voz</a> — escribir el número siguiente.</li>
+        <li><a href="reuniones.html">Sala de reuniones</a> — las sesiones del Parlamento.</li>
+        <li><a href="ficha.html">Ficha de un estado</a> — el formulario abierto, sin cuenta.</li>
+        <li><a href="adhesion.html">Adhesión</a> — lo que ven los candidatos.</li>
+      </ul>
+    </div>
+
+    <div class="cu-caja">
+      <h3>Las delegaciones</h3>
+      <p class="cu-nota" id="resumen">Cargando…</p>
+      <div class="scrollx">
+        <table class="tabla">
+          <thead><tr><th>Estado</th><th>Invitación</th><th>Cuenta</th><th>Ficha</th><th></th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <form id="alta" class="cu-caja">
+      <h3>Dar de alta una delegación</h3>
+      <p class="cu-nota">Con esto, esa dirección y solo esa puede reclamar ese estado al
+      registrarse. Si ya había una, se sustituye.</p>
+      <div class="cu-campo">
+        <label for="estado">Estado</label>
+        <select id="estado" required>
+          <option value="">Elige el estado…</option>
+''' + chr(10).join('          <option value="' + e(m[0]) + '">' + e(m[0]) + '</option>'
+                     for m in MIEMBROS) + '''
+        </select>
+      </div>
+      <div class="cu-campo">
+        <label for="correo">Correo de la delegación</label>
+        <input id="correo" type="email" autocomplete="off" required>
+        <small>Tal y como te lo hayan escrito. Si baila una letra, no podrán registrarse.</small>
+      </div>
+      <div class="cu-fila">
+        <button class="cu-bot" id="btn" type="submit">Dar de alta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import { arranca, aviso, enCastellano, soySecretaria, leeInvitaciones,
+         leeAltas, leeFichasPuestas, altaInvitacion, bajaInvitacion } from './js/omi-cuentas.js';
+
+const ESTADOS = ''' + repr([m[0] for m in MIEMBROS]).replace("\'", '"') + ''';
+
+const caja = document.getElementById('aviso');
+let A = null;
+
+try {
+  A = await arranca();
+} catch (e) {
+  aviso(caja, 'Las cuentas todavía no están configuradas.', 'info');
+}
+
+if (A) {
+  const { auth, F } = A;
+
+  F.onAuthStateChanged(auth, async u => {
+    if (!u || !u.emailVerified) { location.replace('entrada.html'); return; }
+
+    // El permiso lo decide el servidor, no esta página: se comprueba
+    // intentando leer las invitaciones. Quien no sea Secretaría recibe un
+    // permission-denied por mucho que trastee el navegador.
+    let puede = false;
+    try {
+      puede = await soySecretaria();
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal');
+      return;
+    }
+
+    if (!puede) { document.getElementById('cerrado').hidden = false; return; }
+
+    document.getElementById('obra').hidden = false;
+    document.getElementById('quiensoy').textContent = u.email;
+
+    document.getElementById('salir').addEventListener('click', async () => {
+      await F.signOut(auth);
+      location.replace('entrada.html');
+    });
+
+    async function pinta() {
+      const [inv, altas, fichas] = await Promise.all([
+        leeInvitaciones(), leeAltas(), leeFichasPuestas(),
+      ]);
+
+      const cuerpo = document.getElementById('filas');
+      cuerpo.textContent = '';
+      let conInv = 0, conCuenta = 0, conFicha = 0;
+
+      for (const nombre of ESTADOS) {
+        const correo = inv.get(nombre);
+        const cuenta = altas.has(nombre);
+        const ficha  = fichas.has(nombre);
+        if (correo) conInv++;
+        if (cuenta) conCuenta++;
+        if (ficha)  conFicha++;
+
+        const tr = document.createElement('tr');
+
+        const td1 = document.createElement('td');
+        td1.innerHTML = '<b></b>';
+        td1.firstChild.textContent = nombre;
+        tr.appendChild(td1);
+
+        const td2 = document.createElement('td');
+        td2.textContent = correo || '— falta';
+        tr.appendChild(td2);
+
+        const td3 = document.createElement('td');
+        td3.textContent = cuenta ? 'sí' : 'no';
+        tr.appendChild(td3);
+
+        const td4 = document.createElement('td');
+        td4.textContent = ficha ? 'sí' : 'no';
+        tr.appendChild(td4);
+
+        const td5 = document.createElement('td');
+        if (correo) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cu-enlace';
+          b.textContent = 'Quitar';
+          b.addEventListener('click', async () => {
+            if (!confirm('¿Quitar la invitación de ' + nombre + '?')) return;
+            try {
+              await bajaInvitacion(nombre);
+              aviso(caja, 'Invitación de ' + nombre + ' retirada.', 'bien');
+              await pinta();
+            } catch (err) { aviso(caja, enCastellano(err), 'mal'); }
+          });
+          td5.appendChild(b);
+        }
+        tr.appendChild(td5);
+
+        cuerpo.appendChild(tr);
+      }
+
+      document.getElementById('resumen').textContent =
+        ESTADOS.length + ' estados · ' + conInv + ' con invitación · '
+        + conCuenta + ' con cuenta · ' + conFicha + ' con ficha enviada';
+    }
+
+    try {
+      await pinta();
+    } catch (e) {
+      aviso(caja, enCastellano(e), 'mal');
+    }
+
+    document.getElementById('alta').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const estado = document.getElementById('estado').value;
+      const correo = document.getElementById('correo').value.trim();
+      if (!estado || !correo) return;
+
+      const btn = document.getElementById('btn');
+      btn.disabled = true;
+      btn.textContent = 'Dando de alta…';
+      try {
+        await altaInvitacion(estado, correo);
+        document.getElementById('alta').reset();
+        aviso(caja, estado + ' puede registrarse ya con ' + correo + '.', 'bien');
+        await pinta();
+      } catch (e) {
+        aviso(caja, enCastellano(e), 'mal');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Dar de alta';
+    });
+  });
+}
+</script>
+'''
+
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
   'Portal oficial de la Organización de Micronaciones Ibéricas: ' + CUANTOS + ' estados, seis lenguas y un parlamento común desde 2025.', portada, True),
@@ -1884,6 +2088,9 @@ PAGINAS = [
  ('registro.html','Dar de alta tu delegación · Organización de Micronaciones Ibéricas',
   'Alta de la cuenta de un estado miembro de la OMI.',
   REGISTRO_CUERPO, False),
+ ('secretaria.html','Secretaría · Organización de Micronaciones Ibéricas',
+  'Panel de la Secretaría: alta de delegaciones y estado del registro.',
+  SECRETARIA_CUERPO, False),
  ('panel.html','Ficha de tu estado · Organización de Micronaciones Ibéricas',
   'Panel de la delegación para completar la ficha de su estado.',
   PANEL_CUERPO, False),

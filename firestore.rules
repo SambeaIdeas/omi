@@ -43,7 +43,7 @@ service cloud.firestore {
     //  Es el cerrojo del sistema. Si bastara con elegir el estado en un
     //  desplegable, cualquiera entraría como Antiska.
     // ------------------------------------------------------------------
-    //  La Secretaría registra en `invitaciones` qué correo corresponde a cada
+    //  La Secretaría registra en «invitaciones» qué correo corresponde a cada
     //  estado. Elegir un estado en el formulario de registro es una SOLICITUD;
     //  esto es lo que la convierte en permiso, y solo si los correos coinciden.
     function invitado(estado) {
@@ -53,15 +53,29 @@ service cloud.firestore {
     }
 
     //  Lo mismo para la redacción, pero sin estado: el documento de
-    //  `redactores` lleva por nombre el correo autorizado. Así la Secretaría
+    //  «redactores» lleva por nombre el correo autorizado. Así la Secretaría
     //  solo tiene que crear la cuenta en Authentication; el permiso se pone
     //  solo la primera vez que entra.
     function invitadoRedaccion() {
       return exists(/databases/$(database)/documents/redactores/$(request.auth.token.email));
     }
 
+    //  La Secretaría. Igual que «redactores»: el documento lleva por nombre el
+    //  correo autorizado, y la colección NO se lee ni se escribe desde la web.
+    //
+    //  Que no se escriba es deliberado, y es lo que impide la escalada: un
+    //  administrador no puede nombrar a otro ni devolverse el permiso si se lo
+    //  quitan. Para dar de alta a alguien hay que entrar en la consola, que
+    //  exige la cuenta de Google dueña del proyecto.
+    function admin() {
+      return dentro()
+          && exists(/databases/$(database)/documents/administradores/$(request.auth.token.email));
+    }
+
     match /usuarios/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      //  Cada cual ve la suya. La Secretaría ve todas, para saber qué
+      //  delegaciones se han dado de alta y cuáles faltan.
+      allow read: if (request.auth != null && request.auth.uid == uid) || admin();
 
       // Uno puede vincularse a sí mismo, y solo si la Secretaría lo invitó.
       allow create: if dentro()
@@ -74,7 +88,7 @@ service cloud.firestore {
                        && request.resource.data.estado.size() <= 40
                        && invitado(request.resource.data.estado))
                       ||
-                      // redacción: sin estado, y el correo debe estar en `redactores`
+                      // redacción: sin estado, y el correo debe estar en «redactores»
                       (request.resource.data.keys().hasOnly(['correo','alta','redaccion'])
                        && request.resource.data.redaccion == true
                        && invitadoRedaccion())
@@ -93,10 +107,29 @@ service cloud.firestore {
     //  estos permisos.
     // ------------------------------------------------------------------
     match /invitaciones/{estado} {
+      //  Las lee y las escribe la Secretaría, y nadie más: ninguna delegación
+      //  puede ver los correos de las otras. Las reglas de arriba las consultan
+      //  con get(), que no pasa por estos permisos.
+      allow read: if admin();
+
+      allow create, update: if admin()
+                            && request.resource.data.keys().hasOnly(['correo','alta','por'])
+                            && request.resource.data.correo is string
+                            && request.resource.data.correo.size() <= 120
+                            && request.resource.data.correo.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+                            && estado.size() <= 40;
+
+      //  Borrar sirve para corregir un correo mal escrito. No desvincula a
+      //  quien ya tenga cuenta: «usuarios» no se puede modificar ni borrar.
+      allow delete: if admin();
+    }
+
+    //  Quién es la Secretaría. Cerrada por completo a la web, a propósito.
+    match /administradores/{correo} {
       allow read, write: if false;
     }
 
-    //  Correos con permiso de redacción. Igual que `invitaciones`: ni se leen
+    //  Correos con permiso de redacción. Igual que «invitaciones»: ni se leen
     //  ni se escriben desde la web, solo desde la consola.
     match /redactores/{correo} {
       allow read, write: if false;
@@ -153,7 +186,9 @@ service cloud.firestore {
       }
 
       // Cada delegación ve y escribe la suya, y solo la suya.
-      allow read: if registrado() && miEstado() == estado;
+      // La Secretaría las lee todas para saber quién ha rellenado y quién no,
+      // pero NO las escribe: cada estado manda sobre su ficha, y eso no se toca.
+      allow read: if (registrado() && miEstado() == estado) || admin();
 
       allow create, update: if registrado()
                             && miEstado() == estado
@@ -169,10 +204,10 @@ service cloud.firestore {
     //  voz/{documento}  —  La Voz de Iberia
     //
     //  El periódico lo lee cualquiera: es público y para eso está. Escribirlo
-    //  solo puede quien tenga `redaccion: true` en su ficha de usuario.
+    //  solo puede quien tenga «redaccion» en su ficha de usuario.
     //
     //  Ese permiso se concede al entrar, pero solo si el correo está en
-    //  `redactores`, que la Secretaría llena desde la consola y que no se lee
+    //  «redactores», que la Secretaría llena desde la consola y que no se lee
     //  ni se escribe desde la web. Y una vez puesta, la ficha de usuario no
     //  se puede modificar. Así que nadie puede nombrarse redactor a sí mismo.
     // ------------------------------------------------------------------
