@@ -35,12 +35,13 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     //  usuarios/{uid}  —  quién representa a quién
     //
-    //  Nadie lo escribe desde la web. Ni una delegación, ni la Secretaría,
-    //  ni un administrador. Solo se toca desde la consola de Firebase o con
-    //  el Admin SDK, que no pasan por estas reglas.
+    //  Una cuenta puede vincularse a sí misma con un estado, UNA sola vez y
+    //  solo si la Secretaría registró su correo para ese estado. Nadie puede
+    //  cambiarlo después desde la web, ni vincular a otro, ni elegir un
+    //  estado que no le corresponda.
     //
-    //  Es el cerrojo del sistema: si esto se pudiera escribir desde el
-    //  navegador, cualquiera se asignaría el estado que quisiera.
+    //  Es el cerrojo del sistema. Si bastara con elegir el estado en un
+    //  desplegable, cualquiera entraría como Antiska.
     // ------------------------------------------------------------------
     //  La Secretaría registra en `invitaciones` qué correo corresponde a cada
     //  estado. Elegir un estado en el formulario de registro es una SOLICITUD;
