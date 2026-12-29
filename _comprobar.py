@@ -84,6 +84,25 @@ def main():
                   for c in re.findall(r'<td[^>]*>(.*?)</td>', fila, re.S)]
         if len(celdas) >= 3 and celdas[2].isdigit():
             tabla += int(celdas[2])
+    # Los estados citados a mano en la lista de lenguas tienen que seguir
+    # siendo miembros: al pasar uno a candidato, el texto se quedaba mintiendo.
+    socios = set(re.findall(r'<h3><a href="estado-[^"]+\.html">([^<]+)</a>',
+                            pathlib.Path('estados.html').read_text(encoding='utf-8')))
+    if socios:
+        lenguas = pathlib.Path('la-omi.html').read_text(encoding='utf-8')
+        bloque = re.search(r'<li><strong>Espa\u00f1ol</strong>.*?</ul>', lenguas, re.S)
+        if bloque:
+            citados = set()
+            for li in re.findall(r'<li><strong>[^<]+</strong> \u2014 ([^<]+)</li>', bloque.group(0)):
+                for n in re.split(r',| y | e ', li.replace('oficial en ', '')
+                                                  .replace('cooficial en ', '')):
+                    n = n.strip()
+                    if n and n[0].isupper(): citados.add(n)
+            fuera = sorted(n for n in citados if n not in socios)
+            if fuera:
+                fallos.append('la lista de lenguas nombra a quien ya no es miembro: '
+                              + ', '.join(fuera))
+
     if suma_fichas != tabla:
         fallos.append(f'escaños: las fichas suman {suma_fichas} y el Parlamento {tabla}')
 

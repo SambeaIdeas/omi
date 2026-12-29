@@ -18,7 +18,6 @@ NAV = [('index.html','Portada'), ('la-omi.html','La OMI'), ('estados.html','Esta
 # ---------------------------------------------------------------- datos
 MIEMBROS = [
  # corto, oficial, capital, región, ingreso, diputados, idiomas, iniciales, color
- ('Antiska','Imperio Católico de Antiska','Ciudad de Fragauhston','A Coruña · Castellón · Huelva · Las Palmas de Gran Canaria','22-01-2026','0','Castellano y galego (valenciano cooficial)','AN','#1b3a6f'),
  ('Arjaña','Arjaña','Ladera del Carmolí','Aragón · Huesca','26-10-2025','3','Español','AR','#7a1f2b'),
  ('Cilsur','República Federal de Cilsur','MC-Ciudad de Cilsur','Castilla y León · Segovia','25-01-2025','3','Español, búlgaro, galego','CI','#13507a'),
  ('Doán','Principado de Doán','La Torre de Doán','Aragón · Teruel','07-07-2026','1','Español','DO','#8a5a1f'),
@@ -28,7 +27,6 @@ MIEMBROS = [
  ('La Cuadricueva','La Cuadricueva','Sin capital','País Vasco · Bizkaia','14-12-2026','0','Euskara, español','CU','#2a6342'),
  ('La Vall','Reino de La Vall y el Estado Libre del Llobregat','Anguilaria · Losas · Solana','C. Valenciana (Valencia y Alicante) · Barcelona · Comunidad de Madrid','10-08-2026','1','Castellano, valenciano','LV','#a04418'),
  ('Pilatia','Pilatia','Isla de Cabrera','Illes Balears','06-07-2025','1','Àrab, français, català','PI','#1a6e8c'),
- ('Punto Aural','Punto Aural','Costà','Catalunya · Barcelona','09-08-2026','1','Català, español, english','PA','#6b2342'),
  ('Sambea','Monarquía de Sambea','Sambeagrado','C. Valenciana · Valencia','17-10-2026','2','Español, esperanto','SA','#2d4a8a'),
  ('Santander','Santander','Santander','Cantabria','18-10-2025','1','Español, english, latín','ST','#1d3f66'),
  ('Reino Templario','Reino Templario','Peñíscola','C. Valenciana · Castellón','23-10-2025','1','Español','TP','#8c1a1a'),
@@ -127,7 +125,18 @@ DETALLE = {
  'La Cuadricueva': dict(fuente='la delegación'),
 }
 
+LETRAS = {15:'quince', 16:'dieciséis', 17:'diecisiete', 18:'dieciocho', 19:'diecinueve',
+          20:'veinte', 21:'veintiún', 22:'veintidós', 23:'veintitrés', 24:'veinticuatro',
+          25:'veinticinco', 26:'veintiséis', 27:'veintisiete', 28:'veintiocho',
+          29:'veintinueve', 30:'treinta'}
+
+def en_letra(n):
+    # Los recuentos escritos a mano se quedaban viejos cada vez que entraba o
+    # salia un estado. Van tres veces. Ahora salen de len(MIEMBROS).
+    return LETRAS.get(n, str(n))
+
 _aplicar_delegaciones()
+CUANTOS = en_letra(len(MIEMBROS))
 
 # Lo de arriba corre ANTES de construir nada: si se mueve más abajo,
 # las páginas ya compuestas se quedan con los datos viejos de la microwiki.
@@ -256,7 +265,7 @@ portada = f'''<div class="lede">
   <div class="wrap">
     <div>
       <span class="sc" style="color:var(--gold-soft)">Declaración de la OMI</span>
-      <h2 style="margin-top:12px">Diecisiete estados,<br>un <em>parlamento común</em></h2>
+      <h2 style="margin-top:12px">{CUANTOS.capitalize()} estados,<br>un <em>parlamento común</em></h2>
       <p class="first">La Organización de Micronaciones Ibéricas es la organización que reúne, total y exclusivamente, a las micronaciones ibéricas no simulacionistas de la península y sus islas adyacentes. Sus seis lenguas oficiales conviven en pie de igualdad y cada estado acredita delegados ante el Parlamento según su censo.</p>
       <p>Sucede a la Unión Ibérica (2007–2025) y fue refundada el 2 de julio de 2025.</p>
       <div class="actions">
@@ -284,7 +293,7 @@ portada = f'''<div class="lede">
       <span class="sc">Oficios en ejercicio</span>
       <h2>Quién gobierna la OMI</h2>
       <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
-      <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los veinte estados.</p>
+      <p>Los tres oficios de la OMI son elegidos por el Parlamento, donde se sientan las delegaciones de los {CUANTOS} estados.</p>
     </div>
     <div class="insts">
       <div class="inst"><span class="sc">Presidencia</span><h3>Miguel Soriano</h3>
@@ -317,7 +326,7 @@ portada = f'''<div class="lede">
     <div class="otros">
       <div><h4>Estado observador</h4><p>Imperio de Imbrasia, admitido en mayo de 2026, con capital en Theme.</p></div>
       <div><h4>Estado asociado</h4><p>Karnia-Rutenia, asociada de facto desde julio de 2025, con sede en Madeira.</p></div>
-      <div><h4>Candidaturas</h4><p>Estados Unidos de Iberia, Ideal e Inspinardo, en examen ante el Parlamento.</p></div>
+      <div><h4>Candidaturas</h4><p>Estados Unidos de Iberia, Antiska, Ideal e Inspinardo, en examen ante el Parlamento.</p></div>
     </div>
   </div>
 </section>
@@ -332,7 +341,7 @@ portada = f'''<div class="lede">
         <p>El Parlamento ratifica la adhesión del estado vizcaíno y amplía la representación vasca de la OMI.</p></a>
       <a class="art" href="cronica.html"><p class="when">12 de diciembre de 2026</p>
         <h3>Los Estados Unidos de Iberia piden la adhesión</h3>
-        <p>La unión de Árax, Fuertonia y Alexland presenta candidatura formal con capital en Lux.</p></a>
+        <p>La unión de Árax, Fuertonia, Punto Aural y Alexland presenta candidatura formal con capital en Lux.</p></a>
       <a class="art" href="cronica.html"><p class="when">8 de diciembre de 2026</p>
         <h3>Nueva Presidencia del Parlamento</h3>
         <p>Miguel Soriano vuelve a presidir la OMI; César Sacristán pasa a la Vicepresidencia y Alejandro I de Arramendi a la Secretaría.</p></a>
@@ -377,7 +386,7 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
         <div style="background:#EC220C;color:#fff">#EC220C</div>
       </div>
       <h4>El emblema</h4>
-      <p>Una corona de laurel en oro, abierta por arriba y cruzada por abajo, rodea la silueta de la península ibérica con las Baleares. Sobre ella, <strong>veinte estrellas doradas: una por cada estado miembro</strong>, situada sobre la región que ese estado reivindica.</p>
+      <p>Una corona de laurel en oro, abierta por arriba y cruzada por abajo, rodea la silueta de la península ibérica con las Baleares. Sobre ella, <strong>{CUANTOS} estrellas doradas: una por cada estado miembro</strong>, situada sobre la región que ese estado reivindica.</p>
       <p>El número de estrellas cambia con la OMI. Al ingresar o salir un estado, el emblema se actualiza.</p>
 
       <h3 id="lenguas">Régimen lingüístico</h3>
@@ -385,9 +394,9 @@ la_omi = banner('Qué es', 'La OMI', 'Una organización formada total y exclusiv
       <ul>
         <li><strong>Español</strong> — lengua de trabajo mayoritaria del Parlamento</li>
         <li><strong>Português</strong> — oficial en Valoria</li>
-        <li><strong>Català</strong> — oficial en Punto Aural y Pilatia</li>
-        <li><strong>Valencià</strong> — oficial en La Vall y cooficial en Antiska</li>
-        <li><strong>Galego</strong> — oficial en Antiska y cooficial en Cilsur</li>
+        <li><strong>Català</strong> — oficial en Pilatia</li>
+        <li><strong>Valencià</strong> — oficial en La Vall</li>
+        <li><strong>Galego</strong> — cooficial en Cilsur</li>
         <li><strong>Euskara</strong> — oficial en Gaztaño y La Cuadricueva</li>
       </ul>
 
@@ -447,6 +456,7 @@ OTROS = [
  ('imbrasia',  'Imperio de Imbrasia',            'Observador',            '07-05-2026', 'Theme',                  'Región de Murcia · Cartagena'),
  ('karnia',    'Karnia-Rutenia',                 'Asociado <em>de facto</em>','19-07-2025','Persenburgo y Grancasa','Madeira'),
  ('iberia',    'Estados Unidos de Iberia',       'Candidato',             '12-12-2026', 'Lux',                    'Comunidad de Madrid'),
+ ('antiska',   'Imperio Católico de Antiska',    'Candidato',             '22-01-2026', 'Ciudad de Fragauhston',  'A Coruña · Castellón · Huelva · Las Palmas'),
  (None,        'República Cantonal del Ideal',    'Candidato',             '03-09-2026', 'Parquerales',            'Región de Murcia'),
  ('inspinardo','Rep. Democrática de Inspinardo',  'Candidato',             '03-09-2026', 'Inspinardo',             'Región de Murcia'),
 ]
@@ -464,11 +474,11 @@ filas_otros = '\n        '.join(fila_otro(*o) for o in OTROS)
 
 
 estados = banner('Directorio', 'Estados miembros',
-  'Diecisiete estados plenos, un observador y un asociado, repartidos por la península, las Baleares y Portugal.',
+  f'{CUANTOS.capitalize()} estados plenos, un observador y un asociado, repartidos por la península, las Baleares y Portugal.',
   'Estados miembros') + f'''
 <section>
   <div class="wrap">
-    <div class="head"><span class="sc">Miembros plenos</span><h2>Los veinte</h2>
+    <div class="head"><span class="sc">Miembros plenos</span><h2>Los {CUANTOS}</h2>
       <div class="ornament"><span class="l"></span>❖<span class="l"></span></div>
       <p>Ordenados alfabéticamente. Cada uno acredita delegados ante el Parlamento en función de su censo.</p>
       <p class="apunte">Los dos estados fundadores, <strong>Cilsur</strong> y <strong>Gaztaño</strong>, ingresaron en la primera fundación y volvieron a entrar en la refundación del 2 de julio de 2025.</p></div>
@@ -490,7 +500,14 @@ estados = banner('Directorio', 'Estados miembros',
       </tbody>
     </table>
     </div>
-    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de tres estados que fueron candidatos por separado y concurren ya como uno solo: <strong>Árax</strong>, <strong>Fuertonia</strong> (Nuevo Alberche; Madrid y Ávila; candidata desde el 17 de julio de 2026) y <strong>Alexland</strong> (Alexland Centro; Tarragona; desde el 26 de julio). Por eso figuran bajo una sola línea y no por separado. Ninguno tiene aún diputados acreditados. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día y el Parlamento no lo ha fijado. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
+    <p style="margin-top:18px;font-size:14.5px;color:var(--body)">Los <strong>Estados Unidos de Iberia</strong> son la unión de cuatro estados que concurren como uno solo, y por eso figuran bajo una sola línea:</p>
+    <ul class="cu-lista" style="margin-top:12px">
+      <li><strong>Árax</strong> — lengua propia, el áraxino.</li>
+      <li><strong>Fuertonia</strong> — capital Nuevo Alberche; Madrid y Ávila; candidata desde el 17 de julio de 2026.</li>
+      <li><strong>Punto Aural</strong> — capital Costà; Barcelona; català, español e inglés. Fue miembro de pleno derecho desde el 9 de agosto de 2026 hasta integrarse en la unión.</li>
+      <li><strong>Alexland</strong> — capital Alexland Centro; Tarragona; candidata desde el 26 de julio de 2026.</li>
+    </ul>
+    <p style="margin-top:14px;font-size:14.5px;color:var(--body)">Ninguno tiene diputados acreditados mientras dura la candidatura. Su entrada está prevista para <strong>finales de enero de 2027</strong>: las delegaciones no coinciden en el día y el Parlamento no lo ha fijado. Las lenguas del conjunto son el español, el catalán como cooficial y el áraxino en Árax. El Ideal no tiene bandera publicada.</p>
   </div>
 </section>
 
@@ -526,7 +543,7 @@ filas_dip = '\n        '.join(
   for m in sorted(MIEMBROS, key=lambda x: (-(int(x[5]) if x[5].isdigit() else -1), x[0])))
 total_dip = sum(int(m[5]) for m in MIEMBROS if m[5].isdigit())
 
-parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de la OMI, donde se sientan las delegaciones de los veinte estados.', 'Parlamento') + f'''
+parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de la OMI, donde se sientan las delegaciones de los {CUANTOS} estados.', 'Parlamento') + f'''
 <section>
   <div class="wrap dos">
     <div class="prosa">
@@ -565,7 +582,7 @@ parlamento = banner('Institución', 'El Parlamento', 'El órgano legislativo de 
       </tbody>
     </table>
     </div>
-    <p style="margin-top:16px;font-size:14.5px;color:var(--body)">Antiska y La Cuadricueva no han designado diputado todavía; ambas figuran con cero escaños. Ya no queda ningún estado sin cifra.</p>
+    <p style="margin-top:16px;font-size:14.5px;color:var(--body)">La Cuadricueva y Urilandia no han designado diputado todavía; ambas figuran con cero escaños.</p>
   </div>
 </section>
 
@@ -660,7 +677,7 @@ tl = '\n      '.join(f'''<div class="tl-item"><p class="y">{e(a)}</p><h3>{e(t)}<
                    for a,t,d in HITOS)
 
 historia = banner('Anales', 'Historia de la OMI',
-  'De la Unión Ibérica de 2007 a los veinte estados de hoy, pasando por una disolución y una refundación.',
+  f'De la Unión Ibérica de 2007 a los {CUANTOS} estados de hoy, pasando por una disolución y una refundación.',
   'Historia') + f'''
 <section class="historia">
   <div class="wrap">
@@ -699,7 +716,7 @@ NOTICIAS = [
  ('14 de diciembre de 2026','Adhesión','Cuadricueva ingresa como decimoséptimo estado miembro',
   'El Parlamento ratifica la adhesión del estado vizcaíno, que eleva a tres la representación vasca de la OMI. Cuadricueva todavía no ha designado diputado.'),
  ('12 de diciembre de 2026','Candidaturas','Los Estados Unidos de Iberia formalizan su candidatura',
-  'La unión de Árax, Fuertonia y Alexland presenta su solicitud de ingreso con capital en Lux, en la Comunidad de Madrid. Los tres eran candidatos por separado.'),
+  'La unión de Árax, Fuertonia, Punto Aural y Alexland presenta su solicitud de ingreso con capital en Lux, en la Comunidad de Madrid.'),
  ('8 de diciembre de 2026','Presidencia','Declaración al cierre del segundo año de la refundación',
   'César Sacristán comparece ante el Parlamento para hacer balance de su segundo mandato, centrado en el orden y la estabilidad institucional.'),
  ('10 de agosto de 2026','Adhesión','La Vall se incorpora a la OMI',
@@ -1398,7 +1415,7 @@ REUNIONES_CUERPO = '''
       como <strong>tu micronación</strong>.</li>
     <li>El micrófono empieza <strong>cerrado</strong>. Lo abres cuando tengas la palabra.</li>
     <li>La sala no graba nada. Si el Parlamento quiere acta, alguien la escribe.</li>
-    <li>Cabe toda la OMI a la vez, pero con veinte delegaciones conviene turnarse.</li>
+    <li>Cabe toda la OMI a la vez, pero con {CUANTOS} delegaciones conviene turnarse.</li>
   </ul>
 
   <p class="cu-nota">El servicio lo presta <a href="https://jitsi.org/">Jitsi</a>, que
@@ -1748,11 +1765,11 @@ function carga(d) {
 
 PAGINAS = [
  ('index.html','Organización de Micronaciones Ibéricas · Portal oficial',
-  'Portal oficial de la Organización de Micronaciones Ibéricas: veinte estados, seis lenguas y un parlamento común desde 2025.', portada, True),
+  'Portal oficial de la Organización de Micronaciones Ibéricas: ' + CUANTOS + ' estados, seis lenguas y un parlamento común desde 2025.', portada, True),
  ('la-omi.html','La OMI · Organización de Micronaciones Ibéricas',
   'Qué es la Organización de Micronaciones Ibéricas: objeto, origen, símbolos y régimen lingüístico.', la_omi, False),
  ('estados.html','Estados miembros · Organización de Micronaciones Ibéricas',
-  'Los veinte estados miembros de la OMI, más observadores, asociados, candidatos y antiguos miembros.', estados, False),
+  f'Los {CUANTOS} estados miembros de la OMI, más observadores, asociados, candidatos y antiguos miembros.', estados, False),
  ('parlamento.html','Parlamento · Organización de Micronaciones Ibéricas',
   'El Parlamento de la OMI: composición, reparto de escaños y series históricas de la Presidencia, la Vicepresidencia y la Secretaría.', parlamento, False),
  ('cronica.html','Crónica · Organización de Micronaciones Ibéricas',
