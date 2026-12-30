@@ -17,6 +17,33 @@ Entradas nuevas arriba.
 
 ---
 
+## 2026-12-30
+
+Segunda lectura. Solo va lo nuevo o lo que ha cambiado; lo demás de la entrada del 29 sigue igual.
+
+**Ha cambiado**
+
+- **Antiska — condición**: el infobox de la OMI ya no la cuenta entre los miembros y la pone como candidata, igual que su tabla; el infobox baja así de 15 a 14 miembros. La página del Parlamento (2 diputados) y la de Antiska siguen tratándola como miembro / el portal dice candidata y 0 diputados, según la delegación / no tocar: la microwiki se acerca al portal.
+- **Árax — ya hay página legible**: el 29 constaba como 404, pero existe con otro título (`https://es.micronations.wiki/wiki/República_Democrática_de_Árax`). Dice «República Democrática de Árax», capital Lux, español, presidente Francisco Martínez / el portal deja capital y territorio en blanco, con «Áraxino» como lengua y la nota de que la delegación no ha mandado datos / recomiendo completar nombre y capital citando la microwiki, o pedirlos a la delegación.
+- **Fuertonia — ya hay página legible**: existe como `https://es.micronations.wiki/wiki/República_de_Fuertonia`. La microwiki se contradice en la capital: Nuevo Alberche en el infobox y El Fuerte en el texto / el portal dice Nuevo Alberche / no tocar; preguntar.
+
+**No anotado antes**
+
+- **La Cuadricueva — diputados y jefatura** ⚠: la microwiki deja vacía la casilla de diputados y dice que no hay jefe de Estado, con Kantauri como portavoz de la Asamblea / el portal dice 2 diputados y «Presidente Kantauri», según la delegación / gana la delegación.
+- **Gaztaño — lenguas**: su página añade gallego y valenciano como cooficiales; la tabla de la OMI solo da español y euskera / el portal dice español y euskara / preguntar a la delegación.
+- **Reino Templario — territorio**: la tabla de la OMI le da también Tarragona, Mallorca, Formentera, Navarra, Burgos, Toledo y Santarém (Portugal) / el portal dice solo Castellón / recomiendo completarlo.
+- **Arjaña — jefatura**: la microwiki da al rey Daniel I, a Marcos Postigo como presidente y a Orlando Miguel Hernández como vicepresidente desde el 29-11-2026 / la ficha del portal no recoge jefe de Estado / pedir confirmación a la delegación.
+- **Doán — protectorado**: su página dice que se anexionó el Estado Soberano de Garal como protectorado el 07-07-2026 / el portal no lo recoge / contenido posible.
+- **OMI — páginas de cargos, la microwiki se contradice**: el infobox de la Vicepresidencia mantiene a Marcos Postigo, mientras su propia tabla da a César Sacristán desde el 05-10-2026 / el portal dice César Sacristán / no tocar.
+
+**Límites de la lectura**
+
+- La Casa, Urilandia y Santo Granate siguen sin página enlazada desde la de la OMI: de ellas solo se leyó su fila en la tabla.
+- Rechazada (403): `https://es.micronations.wiki/wiki/Especial:CambiosRecientes`. Sin ella no hay lista de ediciones: los cambios salen de comparar con la entrada del 29.
+- No existe (404): `https://es.micronations.wiki/wiki/Vall-Sereny`.
+- El final de las páginas de la OMI y de Zavidia volvió a llegar resumido, no literal. Las banderas no se compararon imagen a imagen.
+- No se abrieron las páginas de los partidos nacionales, las de partidos menores de la OMI ni las de cada elección.
+
 ## 2026-12-29
 
 Primera lectura completa. «Microwiki» es lo que dicen sus páginas; «portal», `_construir.py` y `datos/delegaciones.json`.
