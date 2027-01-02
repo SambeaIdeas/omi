@@ -17,6 +17,10 @@ Entradas nuevas arriba.
 
 ---
 
+## 2027-01-02
+
+- **Lectura no realizada**: la microwiki no respondió (tiempo de conexión agotado en todos los intentos, entre las 16:06 y las 16:08), así que no se leyó ninguna página. **No equivale a «sin novedad»**: no se sabe si algo ha cambiado desde el 30-12-2026. Página de partida: `https://es.micronations.wiki/wiki/Organización_de_Micronaciones_Ibéricas`. El resto de sitios probados sí respondía. Queda pendiente para la próxima lectura.
+
 ## 2026-12-30
 
 Segunda lectura. Solo va lo nuevo o lo que ha cambiado; lo demás de la entrada del 29 sigue igual.
